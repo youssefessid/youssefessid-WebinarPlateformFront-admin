@@ -23,4 +23,7 @@
     "eslint": "^8",
     "eslint-config-next": "14.2.24"
   }
+  "scripts": {
+  "sonar:sonar": "sonar-scanner"
+}
 }
