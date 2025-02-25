@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "sonar:sonar": "sonar-scanner"
   },
   "dependencies": {
     "react": "^18",
@@ -23,7 +24,4 @@
     "eslint": "^8",
     "eslint-config-next": "14.2.24"
   }
-  "scripts": {
-  "sonar:sonar": "sonar-scanner"
-}
 }
