@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "sonar:sonar": "sonar-scanner"
+    "sonar:sonar": "npx sonar-scanner"
   },
   "dependencies": {
     "react": "^18",
