@@ -12,7 +12,7 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
-                git branch: 'develop', credentialsId: 'git-cred', url: 'https://github.com/Talan-PFE2025/WebinarPlateformFront.git'
+                git branch: 'develop', credentialsId: 'git-cred', url: 'https://github.com/Talan-PFE2025/WebinarPlateformFront-admin.git'
             }
         }
         
