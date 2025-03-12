@@ -7,6 +7,8 @@ pipeline {
     
     environment {
         SONARQUBE_Server = 'SonarQube-Server'
+        DOCKER_IMAGE = 'webinar-platform-frontend:latest'
+        DOCKER_VOLUME = '/app/node_modules'
     }
     
     stages {
@@ -32,7 +34,7 @@ pipeline {
             }
         }
         
-        stage('SonarQube') {
+        stage('SonarQube Analysis') {
             steps {
                 withCredentials([string(credentialsId: 'Sonar_Token', variable: 'Sonar_Token')]) {
                     withSonarQubeEnv('SonarQube-Server') {
@@ -48,6 +50,29 @@ pipeline {
                           -Dsonar.login=$Sonar_Token
                         '''
                     }
+                }
+            }
+        }
+        
+        stage('Docker Build') {
+            steps {
+                script {
+                    sh '''
+                    docker build -t $DOCKER_IMAGE .
+                    '''
+                }
+            }
+        }
+        
+        stage('Run Docker Container with Volume') {
+            steps {
+                script {
+                    sh '''
+                    docker run -d -p 3000:3000 \
+                        -v $(pwd)/.next:/app/.next \
+                        -v $(pwd)/node_modules:/app/node_modules \
+                        $DOCKER_IMAGE
+                    '''
                 }
             }
         }
