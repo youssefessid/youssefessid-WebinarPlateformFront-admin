@@ -1,0 +1,20 @@
+export const countries = [
+  { code: "FR", name: "France", prefix: "+33" },
+  { code: "BE", name: "Belgique", prefix: "+32" },
+  { code: "CH", name: "Suisse", prefix: "+41" },
+  { code: "CA", name: "Canada", prefix: "+1" },
+  { code: "MA", name: "Maroc", prefix: "+212" },
+  { code: "DZ", name: "Algérie", prefix: "+213" },
+  { code: "TN", name: "Tunisie", prefix: "+216" },
+  { code: "SN", name: "Sénégal", prefix: "+221" },
+  { code: "CI", name: "Côte d'Ivoire", prefix: "+225" },
+  { code: "CM", name: "Cameroun", prefix: "+237" },
+  { code: "LU", name: "Luxembourg", prefix: "+352" },
+  { code: "DE", name: "Allemagne", prefix: "+49" },
+  { code: "ES", name: "Espagne", prefix: "+34" },
+  { code: "IT", name: "Italie", prefix: "+39" },
+  { code: "UK", name: "Royaume-Uni", prefix: "+44" },
+  { code: "US", name: "États-Unis", prefix: "+1" },
+  { code: "Other", name: "Autre pays", prefix: "" },
+]
+

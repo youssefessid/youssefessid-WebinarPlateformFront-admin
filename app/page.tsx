@@ -1,4 +1,5 @@
-export default function Home() {
-  return (
-<main><h1> Webinar Plateform ! </h1></main>  );
+import { LoginPage } from "@/components/auth/pages/login-page"
+
+export default function LoginRoute() {
+  return <LoginPage />
 }
