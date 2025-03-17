@@ -15,7 +15,10 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
-                git branch: 'develop', credentialsId: 'git-cred', url: 'https://github.com/Talan-PFE2025/WebinarPlateformFront-admin.git'
+                script {
+                    env.BRANCH_NAME = sh(script: "git rev-parse --abbrev-ref HEAD", returnStdout: true).trim()
+                    echo "Current branch: ${env.BRANCH_NAME}"
+                }
             }
         }
         
