@@ -19,13 +19,6 @@ pipeline {
             }
         }
         
-        stage('Update Code') {
-            steps {
-                script {
-                    sh 'git pull origin develop' // Ensure latest code is fetched
-                }
-            }
-        }
         
         stage('Install Dependencies') {
             steps {
