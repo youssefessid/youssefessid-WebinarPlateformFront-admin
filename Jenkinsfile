@@ -8,13 +8,22 @@ pipeline {
     environment {
         SONARQUBE_Server = 'SonarQube-Server'
         DOCKER_IMAGE = 'webinar-platform-frontend:latest'
-        DOCKER_VOLUME = '/app/node_modules'
+        DOCKER_VOLUME = 'webinar_data' // Persistent volume
+        CONTAINER_NAME = 'webinar-frontend'
     }
     
     stages {
         stage('Checkout') {
             steps {
                 git branch: 'develop', credentialsId: 'git-cred', url: 'https://github.com/Talan-PFE2025/WebinarPlateformFront-admin.git'
+            }
+        }
+        
+        stage('Update Code') {
+            steps {
+                script {
+                    sh 'git pull origin develop' // Ensure latest code is fetched
+                }
             }
         }
         
@@ -64,13 +73,19 @@ pipeline {
             }
         }
         
-        stage('Run Docker Container with Volume') {
+        stage('Run Docker Container') {
             steps {
                 script {
+                    // Stop and remove the old container if it exists
                     sh '''
-                    docker run -d -p 3000:3000 \
-                        -v $(pwd)/.next:/app/.next \
-                        -v $(pwd)/node_modules:/app/node_modules \
+                    docker stop $CONTAINER_NAME || true
+                    docker rm $CONTAINER_NAME || true
+                    '''
+                    
+                    // Run the new container with a persistent volume
+                    sh '''
+                    docker run -d --name $CONTAINER_NAME -p 3000:3000 \
+                        -v $DOCKER_VOLUME:/app/.next \
                         $DOCKER_IMAGE
                     '''
                 }
