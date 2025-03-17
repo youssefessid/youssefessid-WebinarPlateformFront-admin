@@ -1,5 +1,5 @@
-import { LoginPage } from "@/components/auth/pages/login-page"
+import { DashboardPage } from "@/components/dashboard/pages/dashboard-page"
 
-export default function LoginRoute() {
-  return <LoginPage />
+export default function HomeRoute() {
+  return <DashboardPage />
 }
