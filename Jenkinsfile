@@ -73,10 +73,10 @@ pipeline {
             steps {
                 script {
                     // Stop and remove the old container if it exists
-                 //   sh '''
-                 //   docker stop $CONTAINER_NAME || true
-                   // docker rm $CONTAINER_NAME || true
-                    //'''
+                    sh '''
+                    docker stop $CONTAINER_NAME || true
+                    docker rm $CONTAINER_NAME || true
+                    '''
                     
                     // Run the new container with a persistent volume
                     sh '''
