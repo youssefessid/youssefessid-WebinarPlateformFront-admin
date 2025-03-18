@@ -34,13 +34,11 @@ export function PersonalInfoStep({ form }: PersonalInfoStepProps) {
   // Update the phone validation to be more forgiving
   useEffect(() => {
     const phoneValue = form.watch("phone")
-
+  
     if (phoneValue && touchedFields.phone) {
       // Accept any phone number format
       setPhoneError(null)
-    } else {
-      setPhoneError(null)
-    }
+    } 
   }, [form, touchedFields.phone])
 
   return (
