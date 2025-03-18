@@ -32,12 +32,7 @@ const initialPlans: Plan[] = [
     name: "Plan Premium",
     description: "Pour les équipes en croissance",
     price: 120,
-    features: [
-      "Toutes les fonctionnalités du plan Basique",
-      "Support prioritaire",
-      "10 Comptes membre client",
-    ,
-    ],
+    features: ["Toutes les fonctionnalités du plan Basique", "Support prioritaire", "10 Comptes membre client", ,],
     color: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300",
   },
   {

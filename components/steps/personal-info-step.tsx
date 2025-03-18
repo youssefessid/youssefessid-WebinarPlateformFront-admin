@@ -31,18 +31,13 @@ export function PersonalInfoStep({ form }: PersonalInfoStepProps) {
     }))
   }
 
-  // Remplacer la fonction useEffect qui valide le numéro de téléphone par celle-ci:
+  // Update the phone validation to be more forgiving
   useEffect(() => {
     const phoneValue = form.watch("phone")
 
     if (phoneValue && touchedFields.phone) {
-      try {
-        // On ne fait plus de validation ici, on laisse simplement passer tous les numéros
-        setPhoneError(null)
-      } catch (e) {
-        // En cas d'erreur technique, on affiche un message générique
-        setPhoneError("Format de numéro de téléphone invalide")
-      }
+      // Accept any phone number format
+      setPhoneError(null)
     } else {
       setPhoneError(null)
     }
