@@ -35,27 +35,24 @@ export function LoginForm() {
     },
   })
 
-  async function onSubmit(data: FormValues) {
+    async function onSubmit(data: FormValues) {
     setIsLoading(true)
     try {
       // Simulate authentication
       console.log("Connexion avec:", data)
       await new Promise((resolve) => setTimeout(resolve, 1500))
 
-      // Set authentication state in both localStorage and cookie for compatibility
+      // Set authentication state
       localStorage.setItem("isLoggedIn", "true")
-      document.cookie = "isLoggedIn=true; path=/; max-age=2592000" // 30 days
 
-      // Use window.location for direct navigation instead of router.push
-      // This ensures it works in all environments including Docker
-      window.location.href = "/"
+      // Redirect to dashboard
+      router.push("/dashboard")
     } catch (error) {
       console.error("Erreur de connexion:", error)
     } finally {
       setIsLoading(false)
     }
   }
-
   return (
     <Card className="w-full border-accent">
       <CardHeader className="bg-secondary text-secondary-foreground rounded-t-lg">
