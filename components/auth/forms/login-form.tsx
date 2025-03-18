@@ -46,7 +46,7 @@ export function LoginForm() {
       localStorage.setItem("isLoggedIn", "true")
 
       // Redirect to dashboard
-      router.push("/dashboard")
+      window.location.href = "/"
     } catch (error) {
       console.error("Erreur de connexion:", error)
     } finally {
