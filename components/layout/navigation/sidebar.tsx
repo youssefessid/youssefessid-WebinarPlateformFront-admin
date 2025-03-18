@@ -17,6 +17,7 @@ export function Sidebar() {
 
   const links = [
     { href: "/", label: t("nav.home"), icon: Home },
+    { href: "/dashboard", label: t("nav.home"), icon: Home },
     { href: "/admin", label: t("nav.clients"), icon: Users },
     { href: "/plans", label: t("nav.plans"), icon: Users },
     { href: "/inscription", label: t("nav.addClient"), icon: UserPlus },
