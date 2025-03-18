@@ -44,10 +44,11 @@ export function LoginForm() {
       console.log("Connexion avec:", data)
       await new Promise((resolve) => setTimeout(resolve, 1500))
 
-      // Set authentication state
+      // Set authentication state in both localStorage and cookie for compatibility
       localStorage.setItem("isLoggedIn", "true")
+      document.cookie = "isLoggedIn=true; path=/; max-age=2592000" // 30 days
 
-      // Redirect to dashboard
+      // Redirect to home page (/) instead of dashboard
       router.push("/")
     } catch (error) {
       console.error("Erreur de connexion:", error)
