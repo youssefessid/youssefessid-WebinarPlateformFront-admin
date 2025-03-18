@@ -59,41 +59,38 @@ pipeline {
         }
         
         stage('Docker Build') {
-            steps {
-                script {
-                    env.IMAGE_TAG = "${DOCKER_IMAGE}:${BUILD_NUMBER}"
-                    env.LATEST_TAG = "${DOCKER_IMAGE}:latest"
+    steps {
+        script {
+            env.IMAGE_TAG = "webinar-platform-frontend:${BUILD_NUMBER}"
+            env.LATEST_TAG = "webinar-platform-frontend:latest"
 
-                    sh '''
-                    docker build -t $IMAGE_TAG -t $LATEST_TAG .
-                    '''
-                }
-            }
+            // Build the image with a unique tag and also tag it as latest
+            sh '''
+            docker build -t $IMAGE_TAG .
+            docker tag $IMAGE_TAG $LATEST_TAG
+            '''
         }
+    }
+}
+
         
         stage('Run Docker Container') {
-            steps {
-                script {
-                    // Stop and remove the old container if it exists
-                    sh '''
-                    docker stop $CONTAINER_NAME || true
-                    docker rm $CONTAINER_NAME || true
-                    '''
-
-                    // Remove old images (except the latest)
-                    sh '''
-                    docker images --format '{{.Repository}}:{{.Tag}} {{.ID}}' | grep 'webinar-platform-frontend' | awk '$1 !~ /latest/ { print $2 }' | xargs -r docker rmi -f
-                    '''
-
-                    // Run the new container with the latest built image
-                    sh '''
-                    docker run -d --name $CONTAINER_NAME -p 3000:3000 \
-                        -v $DOCKER_VOLUME:/app/.next \
-                        $IMAGE_TAG
-                    '''
-                }
-            }
+    steps {
+        script {
+            // Stop and remove the old container if it exists
+            sh '''
+            docker stop $CONTAINER_NAME || true
+            docker rm $CONTAINER_NAME || true
+            '''
+            
+            // Run the container using the latest image tag
+            sh '''
+            docker run -d --name $CONTAINER_NAME -p 3000:3000 -v $DOCKER_VOLUME:/app/.next $LATEST_TAG
+            '''
         }
+    }
+}
+
     }
     
     post {
