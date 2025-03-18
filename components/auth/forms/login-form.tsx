@@ -11,7 +11,6 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Checkbox } from "@/components/ui/checkbox"
 import { LogIn } from "lucide-react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
 import { useLanguage } from "@/contexts/LanguageContext"
 
 const formSchema = z.object({
@@ -25,7 +24,6 @@ type FormValues = z.infer<typeof formSchema>
 export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
-  const router = useRouter()
   const { t } = useLanguage()
 
   const form = useForm<FormValues>({
@@ -48,8 +46,9 @@ export function LoginForm() {
       localStorage.setItem("isLoggedIn", "true")
       document.cookie = "isLoggedIn=true; path=/; max-age=2592000" // 30 days
 
-      // Redirect to home page (/) instead of dashboard
-      router.push("/")
+      // Use window.location for direct navigation instead of router.push
+      // This ensures it works in all environments including Docker
+      window.location.href = "/"
     } catch (error) {
       console.error("Erreur de connexion:", error)
     } finally {
