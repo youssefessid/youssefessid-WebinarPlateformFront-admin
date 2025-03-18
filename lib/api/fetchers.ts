@@ -58,10 +58,11 @@ async function fetchWithRetry<T>(
       return fetchWithRetry(url, retries - 1, timeout)
     } else {
       // Instead of throwing, return a rejected promise that can be caught
-      return Promise.reject(error)
+      return Promise.reject(error instanceof Error ? error : new Error(String(error)));
     }
   }
 }
+
 
 export async function getCountries(): Promise<Country[]> {
   try {
