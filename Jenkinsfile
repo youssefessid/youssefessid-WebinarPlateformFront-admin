@@ -6,7 +6,7 @@ pipeline {
     }
     
     environment {
-        SONARQUBE_SERVER = 'SonarQube-Server'
+        SONARQUBE_Server = 'SonarQube-Server'
         DOCKER_IMAGE = 'webinar-platform-frontend'
         DOCKER_VOLUME = 'webinar_data' // Persistent volume
         CONTAINER_NAME = 'webinar-frontend'
@@ -41,7 +41,7 @@ pipeline {
         stage('SonarQube Analysis') {
             steps {
                 withCredentials([string(credentialsId: 'Sonar_Token', variable: 'Sonar_Token')]) {
-                    withSonarQubeEnv('SonarQUBE-Server') {
+                    withSonarQubeEnv('SonarQube-Server') {
                         sh '''
                         npx sonar-scanner \
                           -Dsonar.projectKey=WebinarPlateformFront \
