@@ -51,7 +51,7 @@ pipeline {
                           -Dsonar.sourceEncoding=UTF-8 \
                           -Dsonar.sources=. \
                           -Dsonar.exclusions="node_modules/**, .next/**, coverage/**, public/**" \
-                          -Dsonar.host.url=http://192.168.1.6:9000 \
+                          -Dsonar.host.url=http://10.71.0.5:9000 \
                           -Dsonar.login=$Sonar_Token
                         '''
                     }
