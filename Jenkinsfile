@@ -7,7 +7,7 @@ pipeline {
     
     environment {
         SONARQUBE_Server = 'SonarQube-Server'
-        DOCKER_IMAGE = 'webinar-platform-frontend:latest'
+        DOCKER_IMAGE = 'webinar-platform-frontend'
         DOCKER_VOLUME = 'webinar_data' // Persistent volume
         CONTAINER_NAME = 'webinar-frontend'
     }
@@ -21,7 +21,6 @@ pipeline {
                 }
             }
         }
-        
         
         stage('Install Dependencies') {
             steps {
@@ -62,8 +61,11 @@ pipeline {
         stage('Docker Build') {
             steps {
                 script {
+                    env.IMAGE_TAG = "${DOCKER_IMAGE}:${BUILD_NUMBER}"
+                    
                     sh '''
-                    docker build -t $DOCKER_IMAGE .
+                    docker rmi -f $IMAGE_TAG || true
+                    docker build -t $IMAGE_TAG  .
                     '''
                 }
             }
@@ -76,13 +78,14 @@ pipeline {
                     sh '''
                     docker stop $CONTAINER_NAME || true
                     docker rm $CONTAINER_NAME || true
+                    docker rmi -f $(docker images -q "webinar-platform-frontend") || true
                     '''
                     
-                    // Run the new container with a persistent volume
+                    // Run the new container with the latest image
                     sh '''
                     docker run -d --name $CONTAINER_NAME -p 3000:3000 \
                         -v $DOCKER_VOLUME:/app/.next \
-                        $DOCKER_IMAGE
+                        $IMAGE_TAG
                     '''
                 }
             }
