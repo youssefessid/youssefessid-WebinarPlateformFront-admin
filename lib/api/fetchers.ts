@@ -57,46 +57,28 @@ async function fetchWithRetry<T>(
       await delay(API_CONFIG.RETRY_DELAY)
       return fetchWithRetry(url, retries - 1, timeout)
     } else {
-      // Instead of throwing, return a rejected promise that can be caught
-      return Promise.reject(error instanceof Error ? error : new Error(String(error)));
+      throw error
     }
   }
 }
 
-
 export async function getCountries(): Promise<Country[]> {
   try {
     console.log("Attempting to fetch countries from API...")
-
-    // Add a timeout to the fetch request
-    const controller = new AbortController()
-    const timeoutId = setTimeout(() => controller.abort(), 5000) // 5 second timeout
-
-    const data = await fetch(API_ENDPOINTS.COUNTRIES, {
-      signal: controller.signal,
-      headers: {
-        Accept: "application/json",
-        "Cache-Control": "no-cache",
-      },
-    }).then((response) => {
-      clearTimeout(timeoutId)
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`)
-      }
-      return response.json()
-    })
-
+    const data = await fetchWithRetry<any[]>(API_ENDPOINTS.COUNTRIES, API_CONFIG.MAX_RETRIES, 15000)
     console.log("Successfully fetched countries from API")
     return data.map((country) => ({
-      code: country.cca2,
+      code: country.cca2.toLowerCase(),
       name: country.name.common,
-      flag: country.flags?.svg || "",
-      prefix: (country.idd?.root || "") + (country.idd?.suffixes?.[0] || ""),
+      flag: country.flags.svg,
+      prefix: country.idd.root + (country.idd.suffixes?.[0] || ""),
     }))
   } catch (error) {
     console.error("Failed to fetch countries from API, using mock data:", error)
-    // Return mock data without throwing an error
-    return mockCountries
+    return mockCountries.map((country) => ({
+      ...country,
+      code: country.code.toLowerCase(),
+    }))
   }
 }
 

@@ -2,21 +2,28 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Home, Users, UserPlus, LogIn, Menu, X } from "lucide-react"
+import { Home, Users, UserPlus, Menu, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { WebinovaLogo } from "@/components/ui/webinova-logo"
 import { useLanguage } from "@/contexts/LanguageContext"
+import { LogoutButton } from "@/components/auth/logout-button"
 
 export function Sidebar() {
   const pathname = usePathname()
   const [isOpen, setIsOpen] = useState(false)
   const { t } = useLanguage()
+  const [isAuthenticated, setIsAuthenticated] = useState(false)
+
+  useEffect(() => {
+    // Check if user is authenticated
+    const isLoggedIn = localStorage.getItem("isLoggedIn") === "true"
+    setIsAuthenticated(isLoggedIn)
+  }, [])
 
   const links = [
-    { href: "/", label: t("nav.home"), icon: Home },
     { href: "/dashboard", label: t("nav.home"), icon: Home },
     { href: "/admin", label: t("nav.clients"), icon: Users },
     { href: "/plans", label: t("nav.plans"), icon: Users },
@@ -46,7 +53,7 @@ export function Sidebar() {
           >
             <div className="flex flex-col h-full">
               <div className="p-4">
-                <Link href="/" className="flex items-center gap-2 text-lg font-semibold">
+                <Link href="/dashboard" className="flex items-center gap-2 text-lg font-semibold">
                   <WebinovaLogo width={120} height={35} brightMode={true} />
                 </Link>
               </div>
@@ -72,17 +79,15 @@ export function Sidebar() {
                 </ul>
               </nav>
               <div className="p-4 border-t border-primary-foreground/10">
-                <Link
-                  href="/login"
-                  className="flex items-center gap-2 p-2 rounded-lg hover:bg-primary-foreground/10 transition-colors"
-                  onClick={() => {
-                    localStorage.removeItem("isLoggedIn")
-                    setIsOpen(false)
-                  }}
-                >
-                  <LogIn className="h-4 w-4" />
-                  {t("nav.logout")}
-                </Link>
+                {isAuthenticated && (
+                  <div className="flex items-center gap-2 p-2 rounded-lg hover:bg-primary-foreground/10 transition-colors">
+                    <LogoutButton
+                      variant="ghost"
+                      className="w-full justify-start p-0 text-primary-foreground hover:bg-transparent"
+                      onClick={() => setIsOpen(false)}
+                    />
+                  </div>
+                )}
               </div>
             </div>
           </motion.div>

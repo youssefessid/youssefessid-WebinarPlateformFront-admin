@@ -2,7 +2,7 @@
 
 import type React from "react"
 import PhoneInput from "react-phone-number-input"
-import { parsePhoneNumber } from "react-phone-number-input"
+import { isPossiblePhoneNumber, parsePhoneNumber } from "react-phone-number-input"
 import { useState, useEffect } from "react"
 import { cn } from "@/lib/utils"
 import "react-phone-number-input/style.css"
@@ -26,8 +26,8 @@ export function PhoneNumberInput({ value, onChange, onCountryChange, className, 
   useEffect(() => {
     if (value) {
       try {
-        // On considère tous les numéros comme valides
-        setIsValid(true)
+        const isValid = isPossiblePhoneNumber(value)
+        setIsValid(isValid)
 
         // Extraire le code pays du numéro de téléphone
         if (value && value.length > 1) {
@@ -38,12 +38,10 @@ export function PhoneNumberInput({ value, onChange, onCountryChange, className, 
             }
           } catch (e) {
             console.error("Erreur lors de l'analyse du numéro de téléphone:", e)
-            // Ne pas considérer cela comme une erreur de validation
           }
         }
       } catch (e) {
-        // Ne pas marquer comme invalide en cas d'erreur d'analyse
-        console.error("Erreur lors de la validation du téléphone:", e)
+        setIsValid(false)
       }
     } else {
       setIsValid(true)
@@ -85,9 +83,8 @@ export function PhoneNumberInput({ value, onChange, onCountryChange, className, 
           error || !isValid ? "border-destructive" : "",
         )}
       />
-      {/* Supprimer le message d'erreur */}
-      {false && !isValid && value && (
-        <p className="text-destructive text-sm mt-1">Le numéro de téléphone doit contenir au moins 8 chiffres</p>
+      {!isValid && value && (
+        <p className="text-destructive text-sm mt-1">Numéro de téléphone invalide pour le pays sélectionné</p>
       )}
     </div>
   )

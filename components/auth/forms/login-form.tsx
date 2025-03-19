@@ -9,9 +9,11 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
-import { LogIn } from "lucide-react"
+import { LogIn, Loader2 } from "lucide-react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { useLanguage } from "@/contexts/LanguageContext"
+import { toast } from "sonner"
 
 const formSchema = z.object({
   email: z.string().email({ message: "Adresse e-mail invalide" }),
@@ -21,9 +23,14 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>
 
+// Demo credentials for testing
+const DEMO_EMAIL = "webinaire@gmail.com"
+const DEMO_PASSWORD = "admin123"
+
 export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
+  const router = useRouter()
   const { t } = useLanguage()
 
   const form = useForm<FormValues>({
@@ -35,29 +42,41 @@ export function LoginForm() {
     },
   })
 
-    async function onSubmit(data: FormValues) {
+  async function onSubmit(data: FormValues) {
     setIsLoading(true)
     try {
-      // Simulate authentication
-      console.log("Connexion avec:", data)
-      await new Promise((resolve) => setTimeout(resolve, 1500))
+      // For demo purposes, check against hardcoded credentials
+      // In a real app, this would be an API call to your authentication service
+      if (data.email === DEMO_EMAIL && data.password === DEMO_PASSWORD) {
+        // Set authentication state
+        localStorage.setItem("isLoggedIn", "true")
 
-      // Set authentication state
-      localStorage.setItem("isLoggedIn", "true")
+        // Show success message
+        toast.success(t("auth.loginSuccess") || "Login successful")
 
-      // Redirect to dashboard
-      window.location.href = "/"
+        // Redirect to dashboard
+        router.push("/dashboard")
+      } else {
+        // Show error for invalid credentials
+        toast.error(t("auth.invalidCredentials") || "Invalid email or password")
+        form.setError("email", { message: " " })
+        form.setError("password", { message: t("auth.invalidCredentials") || "Invalid email or password" })
+      }
     } catch (error) {
-      console.error("Erreur de connexion:", error)
+      console.error("Login error:", error)
+      toast.error(t("auth.loginError") || "An error occurred during login")
     } finally {
       setIsLoading(false)
     }
   }
+
   return (
     <Card className="w-full border-accent">
       <CardHeader className="bg-secondary text-secondary-foreground rounded-t-lg">
         <CardTitle className="text-xl">{t("auth.login")}</CardTitle>
-        <CardDescription className="text-secondary-foreground/80">{t("auth.login")}</CardDescription>
+        <CardDescription className="text-secondary-foreground/80">
+          {t("auth.loginSubtitle") || "Enter your credentials to access your account"}
+        </CardDescription>
       </CardHeader>
       <CardContent className="pt-6">
         <Form {...form}>
@@ -69,7 +88,7 @@ export function LoginForm() {
                 <FormItem>
                   <FormLabel>{t("auth.email")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="votre.email@exemple.com" {...field} />
+                    <Input placeholder="email@exemple.com" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -83,7 +102,7 @@ export function LoginForm() {
                 <FormItem>
                   <FormLabel>{t("auth.password")}</FormLabel>
                   <FormControl>
-                    <Input type="password" placeholder="Votre mot de passe" {...field} />
+                    <Input type={showPassword ? "text" : "password"} placeholder="........" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -105,17 +124,22 @@ export function LoginForm() {
               )}
             />
 
+
+
             <Button
               type="submit"
               className="w-full bg-primary text-primary-foreground hover:bg-primary/90 flex items-center justify-center gap-2"
               disabled={isLoading}
             >
               {isLoading ? (
-                t("auth.loginProcessing")
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>{t("auth.loginProcessing")}</span>
+                </>
               ) : (
                 <>
                   <LogIn className="h-4 w-4" />
-                  {t("auth.loginButton")}
+                  <span>{t("auth.loginButton")}</span>
                 </>
               )}
             </Button>

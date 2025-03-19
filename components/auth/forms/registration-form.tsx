@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
@@ -10,12 +10,16 @@ import { Form } from "@/components/ui/form"
 import { PersonalInfoStep } from "@/components/steps/personal-info-step"
 import { SecurityStep } from "@/components/steps/security-step"
 import { CompanyInfoStep } from "@/components/steps/company-info-step"
-import { CheckCircle2, ArrowLeft, ArrowRight } from "lucide-react"
-import { motion, AnimatePresence } from "framer-motion"
+import { ArrowLeft, ArrowRight } from "lucide-react"
+import { AnimatePresence } from "framer-motion"
 import { useUserStore } from "@/store/userStore"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
+import { isPossiblePhoneNumber } from "react-phone-number-input"
 import { useLanguage } from "@/contexts/LanguageContext"
+import { Stepper } from "@/components/ui/navigation/stepper"
+import { SuccessMessage } from "@/components/ui/feedback/success-message"
+import { AnimatedFormStep } from "@/components/ui/forms/form-step"
 
 const formSchema = z
   .object({
@@ -49,22 +53,15 @@ const formSchema = z
   })
   .refine(
     (data) => {
-      // Cette validation sera remplacée par la vérification dans onSubmit
-      // car nous avons besoin d'accéder au store
-      return true
+      if (!data.phone) return true
+      try {
+        return isPossiblePhoneNumber(data.phone)
+      } catch (e) {
+        return false
+      }
     },
     {
-      message: "Cet email est déjà utilisé par un autre client",
-      path: ["email"],
-    },
-  )
-  .refine(
-    (data) => {
-      // On accepte tous les numéros de téléphone
-      return true
-    },
-    {
-      message: "Le numéro de téléphone est invalide",
+      message: "Numéro de téléphone invalide pour le pays sélectionné",
       path: ["phone"],
     },
   )
@@ -75,7 +72,6 @@ export default function UserRegistrationForm() {
   const [step, setStep] = useState(1)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
-  const [isPersonalInfoValid, setIsPersonalInfoValid] = useState(false)
   const { addUser } = useUserStore()
   const router = useRouter()
   const { t } = useLanguage()
@@ -99,16 +95,7 @@ export default function UserRegistrationForm() {
     mode: "onChange",
   })
 
-  const totalSteps = 3
-
-  // Watch for changes in personal info fields
-  useEffect(() => {
-    const validatePersonalInfo = async () => {
-      const result = await form.trigger(["firstName", "lastName", "email", "country", "phone"])
-      setIsPersonalInfoValid(result)
-    }
-    validatePersonalInfo()
-  }, [form])
+  const steps = [t("register.personalInfo"), t("register.security"), t("register.companyInfo")]
 
   const nextStep = async () => {
     let isValid = false
@@ -131,23 +118,15 @@ export default function UserRegistrationForm() {
     }
   }
 
-  // Modifier la fonction onSubmit pour vérifier si l'email existe déjà
   async function onSubmit(data: FormValues) {
     setIsSubmitting(true)
 
     try {
-      // Vérifier si l'email existe déjà - Amélioration de la vérification
+      // Vérifier si l'email existe déjà
       const { users } = useUserStore.getState()
-      console.log("Vérification d'email:", data.email)
-      console.log(
-        "Utilisateurs existants:",
-        users.map((u) => u.email),
-      )
-
       const emailExists = users.some((user) => user.email.toLowerCase().trim() === data.email.toLowerCase().trim())
 
       if (emailExists) {
-        console.log("Email déjà utilisé:", data.email)
         form.setError("email", {
           type: "manual",
           message: "Cet email est déjà utilisé par un autre client",
@@ -157,13 +136,19 @@ export default function UserRegistrationForm() {
         return
       }
 
-      // Vérification du numéro de téléphone désactivée
-      // Nous acceptons tous les formats de numéros de téléphone
+      // Vérifier que le numéro de téléphone est valide pour le pays
+      if (data.phone && !isPossiblePhoneNumber(data.phone)) {
+        form.setError("phone", {
+          type: "manual",
+          message: "Numéro de téléphone invalide pour le pays sélectionné",
+        })
+        setIsSubmitting(false)
+        return
+      }
 
       // Ajouter l'utilisateur au store
       const { confirmPassword, ...userData } = data
       addUser(userData)
-      console.log("Utilisateur ajouté avec succès:", userData)
 
       // Simuler un délai pour l'effet visuel
       await new Promise((resolve) => setTimeout(resolve, 1000))
@@ -180,81 +165,44 @@ export default function UserRegistrationForm() {
 
   if (isSuccess) {
     return (
-      <Card className="w-full border-accent">
-        <CardContent className="pt-6 flex flex-col items-center justify-center min-h-[400px]">
-          <CheckCircle2 className="h-16 w-16 text-green-500 mb-4" />
-          <h2 className="text-2xl font-bold mb-2 text-primary">{t("register.success")}</h2>
-          <p className="text-muted-foreground text-center mb-6">{t("register.successMessage")}</p>
-          <div className="flex gap-4">
-            <Button
-              variant="outline"
-              onClick={() => {
-                form.reset()
-                setStep(1)
-                setIsSuccess(false)
-              }}
-            >
-              {t("register.addAnother")}
-            </Button>
-            <Button className="bg-primary text-white hover:bg-primary/90" onClick={() => router.push("/admin")}>
-              {t("register.viewClients")}
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+      <SuccessMessage
+        title={t("register.success")}
+        message={t("register.successMessage")}
+        primaryAction={{
+          label: t("register.viewClients"),
+          onClick: () => router.push("/admin"),
+        }}
+        secondaryAction={{
+          label: t("register.addAnother"),
+          onClick: () => {
+            form.reset()
+            setStep(1)
+            setIsSuccess(false)
+          },
+        }}
+      />
     )
   }
 
   return (
     <Card className="w-full border-accent">
       <CardContent className="pt-6">
-        <div className="mb-8">
-          <div className="flex justify-between mb-2">
-            {Array.from({ length: totalSteps }).map((_, index) => (
-              <div key={index} className="flex flex-col items-center">
-                <div
-                  className={`w-10 h-10 rounded-full flex items-center justify-center border-2 ${
-                    step > index + 1
-                      ? "bg-primary border-primary text-primary-foreground"
-                      : step === index + 1
-                        ? "border-primary text-primary"
-                        : "border-muted-foreground text-muted-foreground"
-                  }`}
-                >
-                  {step > index + 1 ? <CheckCircle2 className="h-5 w-5" /> : index + 1}
-                </div>
-                <span className="text-xs mt-1 text-muted-foreground">
-                  {index === 0
-                    ? t("register.personalInfo")
-                    : index === 1
-                      ? t("register.security")
-                      : t("register.companyInfo")}
-                </span>
-              </div>
-            ))}
-          </div>
-          <div className="relative w-full h-2 bg-muted rounded-full mt-2">
-            <div
-              className="absolute top-0 left-0 h-full bg-primary rounded-full transition-all duration-300"
-              style={{ width: `${((step - 1) / (totalSteps - 1)) * 100}%` }}
-            />
-          </div>
-        </div>
+        <Stepper steps={steps} currentStep={step} />
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <AnimatePresence mode="wait">
-              <motion.div
-                key={step}
-                initial={{ opacity: 0, x: 50 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -50 }}
-                transition={{ duration: 0.3 }}
-              >
-                {step === 1 && <PersonalInfoStep form={form} />}
-                {step === 2 && <SecurityStep form={form} />}
-                {step === 3 && <CompanyInfoStep form={form} />}
-              </motion.div>
+              <AnimatedFormStep title="" isActive={step === 1}>
+                <PersonalInfoStep form={form} />
+              </AnimatedFormStep>
+
+              <AnimatedFormStep title="" isActive={step === 2}>
+                <SecurityStep form={form} />
+              </AnimatedFormStep>
+
+              <AnimatedFormStep title="" isActive={step === 3}>
+                <CompanyInfoStep form={form} />
+              </AnimatedFormStep>
             </AnimatePresence>
 
             <div className="flex justify-between pt-4">
@@ -266,7 +214,7 @@ export default function UserRegistrationForm() {
                 <div></div>
               )}
 
-              {step < totalSteps ? (
+              {step < steps.length ? (
                 <Button
                   type="button"
                   onClick={nextStep}
