@@ -10,17 +10,6 @@ export function DarkModeToggle() {
   const { setTheme, theme } = useTheme()
   const [mounted, setMounted] = useState(false)
 
-  // Ajoutez cette fonction pour forcer le changement de thème
-  const toggleTheme = (newTheme: string) => {
-    setTheme(newTheme)
-    // Force l'application de la classe dark sur le document HTML
-    if (newTheme === "dark") {
-      document.documentElement.classList.add("dark")
-    } else {
-      document.documentElement.classList.remove("dark")
-    }
-  }
-
   useEffect(() => {
     setMounted(true)
   }, [])
@@ -44,9 +33,9 @@ export function DarkModeToggle() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem onClick={() => toggleTheme("light")}>Clair</DropdownMenuItem>
-        <DropdownMenuItem onClick={() => toggleTheme("dark")}>Sombre</DropdownMenuItem>
-        <DropdownMenuItem onClick={() => toggleTheme("system")}>Système</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setTheme("light")}>Clair</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setTheme("dark")}>Sombre</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setTheme("system")}>Système</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   )

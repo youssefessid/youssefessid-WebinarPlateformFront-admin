@@ -5,6 +5,7 @@ import type { UseFormReturn } from "react-hook-form"
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { PhoneNumberInput } from "@/components/ui/phone-input"
+import { isPossiblePhoneNumber } from "react-phone-number-input"
 import { useUserStore } from "@/store/userStore"
 import { useLanguage } from "@/contexts/LanguageContext"
 
@@ -31,14 +32,24 @@ export function PersonalInfoStep({ form }: PersonalInfoStepProps) {
     }))
   }
 
-  // Update the phone validation to be more forgiving
+  // Valider le numéro de téléphone lorsqu'il change
   useEffect(() => {
     const phoneValue = form.watch("phone")
-  
+
     if (phoneValue && touchedFields.phone) {
-      // Accept any phone number format
+      try {
+        const isValid = isPossiblePhoneNumber(phoneValue)
+        if (!isValid) {
+          setPhoneError("Numéro de téléphone invalide pour le pays sélectionné")
+        } else {
+          setPhoneError(null)
+        }
+      } catch (e) {
+        setPhoneError("Format de numéro de téléphone invalide")
+      }
+    } else {
       setPhoneError(null)
-    } 
+    }
   }, [form, touchedFields.phone])
 
   return (

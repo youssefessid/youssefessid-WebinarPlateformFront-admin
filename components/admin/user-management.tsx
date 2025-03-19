@@ -1,41 +1,31 @@
 "use client"
 
 import { useState, useMemo } from "react"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Search, Edit, Trash2, Eye, Loader2, ArrowUpDown } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
+import { Input } from "@/components/ui/input"
+import { ArrowUpDown } from "lucide-react"
 import { UserDetailView } from "./user-view-detail"
 import { useData } from "@/contexts/DataContext"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { useUserStore, type User } from "@/store/userStore"
 import { useLanguage } from "@/contexts/LanguageContext"
-
-const plans = [
-  { id: "basic", label: "Plan Basique", color: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300" },
-  {
-    id: "premium",
-    label: "Plan Premium",
-    color: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300",
-  },
-  {
-    id: "enterprise",
-    label: "Plan Entreprise",
-    color: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300",
-  },
-]
+import { useRouter } from "next/navigation"
+import { SearchInput } from "@/components/ui/inputs/search-input"
+import { DataTable } from "@/components/ui/data-display/data-table"
+import { ActionButtons } from "@/components/ui/actions/action-buttons"
+import { PlanBadge } from "@/components/ui/data-display/plan-badge"
 
 type SortCriterion = "name" | "email" | "company" | "plan"
 
 export function UserManagement() {
-  const { countries, industries, companySizes, isLoading, error, refreshData } = useData()
+  const router = useRouter()
+  const { industries, companySizes, isLoading, error, refreshData } = useData()
   const { users, updateUser, deleteUser } = useUserStore()
   const [editingUser, setEditingUser] = useState<User | null>(null)
   const [isDialogOpen, setIsDialogOpen] = useState(false)
@@ -76,21 +66,6 @@ export function UserManagement() {
     }
   }
 
-  // Translate plan labels based on current language
-  const getLocalizedPlans = useMemo(() => {
-    return plans.map((plan) => ({
-      ...plan,
-      label:
-        language === "en"
-          ? plan.id === "basic"
-            ? "Basic Plan"
-            : plan.id === "premium"
-              ? "Premium Plan"
-              : "Enterprise Plan"
-          : plan.label,
-    }))
-  }, [language])
-
   const sortedUsers = useMemo(() => {
     return [...users].sort((a, b) => {
       let compareA, compareB
@@ -128,24 +103,58 @@ export function UserManagement() {
       user.companyName.toLowerCase().includes(searchTerm.toLowerCase()),
   )
 
+  // Define table columns
+  const columns = [
+    {
+      key: "name",
+      header: t("users.name"),
+      cell: (user: User) => `${user.firstName} ${user.lastName}`,
+    },
+    {
+      key: "email",
+      header: t("users.email"),
+      cell: (user: User) => user.email,
+    },
+    {
+      key: "company",
+      header: t("users.company"),
+      cell: (user: User) => user.companyName,
+    },
+    {
+      key: "plans",
+      header: t("users.plans"),
+      cell: (user: User) => (
+        <div className="flex flex-wrap gap-1">
+          {user.plans.map((plan) => (
+            <PlanBadge key={plan} planId={plan} size="sm" />
+          ))}
+        </div>
+      ),
+    },
+    {
+      key: "actions",
+      header: t("users.actions"),
+      cell: (user: User) => (
+        <ActionButtons
+          onView={() => handleViewDetails(user)}
+          onEdit={() => handleEdit(user)}
+          onDelete={() => handleDelete(user.id)}
+        />
+      ),
+    },
+  ]
+
   return (
     <Card className="w-full border-accent">
       <CardHeader className="bg-secondary text-secondary-foreground rounded-t-lg">
-        <CardTitle className="text-2xl font-bold">{t("users.management")}</CardTitle>
+        <div className="flex justify-between items-center">
+          <CardTitle className="text-2xl font-bold">{t("users.management")}</CardTitle>
+        </div>
       </CardHeader>
       <CardContent>
         <div className="flex justify-between items-center mb-4 mt-4">
           <div className="flex items-center space-x-4">
-            <div className="relative w-64">
-              <Input
-                type="text"
-                placeholder={t("users.search")}
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
-              />
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
-            </div>
+            <SearchInput value={searchTerm} onChange={setSearchTerm} placeholder={t("users.search")} className="w-64" />
             <Select value={sortCriterion} onValueChange={(value) => handleSort(value as SortCriterion)}>
               <SelectTrigger className="w-[180px]">
                 <SelectValue placeholder={t("users.sortBy")} />
@@ -165,10 +174,6 @@ export function UserManagement() {
               <ArrowUpDown className="h-4 w-4" />
             </Button>
           </div>
-          <Button onClick={refreshData} variant="outline" size="sm" disabled={isLoading} className="mr-2">
-            {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-            {t("users.refreshData")}
-          </Button>
         </div>
 
         {error && (
@@ -177,69 +182,12 @@ export function UserManagement() {
           </Alert>
         )}
 
-        <Table>
-          <TableHeader className="bg-accent/50">
-            <TableRow>
-              <TableHead>{t("users.name")}</TableHead>
-              <TableHead>{t("users.email")}</TableHead>
-              <TableHead>{t("users.company")}</TableHead>
-              <TableHead>{t("users.plans")}</TableHead>
-              <TableHead>{t("users.actions")}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {filteredUsers.length > 0 ? (
-              filteredUsers.map((user) => (
-                <TableRow key={user.id} className="hover:bg-accent/20">
-                  <TableCell>{`${user.firstName} ${user.lastName}`}</TableCell>
-                  <TableCell>{user.email}</TableCell>
-                  <TableCell>{user.companyName}</TableCell>
-                  <TableCell>
-                    <div className="flex flex-wrap gap-1">
-                      {user.plans.map((plan) => {
-                        const planObj = getLocalizedPlans.find((p) => p.id === plan)
-                        return planObj ? (
-                          <Badge key={plan} className={planObj.color}>
-                            {planObj.label}
-                          </Badge>
-                        ) : (
-                          <Badge key={plan}>{plan}</Badge>
-                        )
-                      })}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      className="mr-2 bg-accent text-accent-foreground"
-                      onClick={() => handleViewDetails(user)}
-                    >
-                      <Eye className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      className="mr-2 bg-secondary text-secondary-foreground"
-                      onClick={() => handleEdit(user)}
-                    >
-                      <Edit className="h-4 w-4" />
-                    </Button>
-                    <Button variant="destructive" size="icon" onClick={() => handleDelete(user.id)}>
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
-                  {t("users.noUsers")}
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
+        <DataTable
+          data={filteredUsers}
+          columns={columns}
+          keyExtractor={(user) => user.id}
+          emptyMessage={t("users.noUsers")}
+        />
 
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogContent className="max-w-3xl">
@@ -368,23 +316,25 @@ export function UserManagement() {
                 </TabsContent>
                 <TabsContent value="plans">
                   <div className="space-y-4">
-                    {getLocalizedPlans.map((plan) => (
-                      <div key={plan.id} className="flex items-center space-x-2">
+                    {["basic", "premium", "enterprise"].map((planId) => (
+                      <div key={planId} className="flex items-center space-x-2">
                         <Checkbox
-                          id={plan.id}
-                          checked={editingUser.plans.includes(plan.id)}
+                          id={planId}
+                          checked={editingUser.plans.includes(planId)}
                           onCheckedChange={(checked) => {
                             if (checked) {
-                              setEditingUser({ ...editingUser, plans: [...editingUser.plans, plan.id] })
+                              setEditingUser({ ...editingUser, plans: [...editingUser.plans, planId] })
                             } else {
                               setEditingUser({
                                 ...editingUser,
-                                plans: editingUser.plans.filter((p) => p !== plan.id),
+                                plans: editingUser.plans.filter((p) => p !== planId),
                               })
                             }
                           }}
                         />
-                        <Label htmlFor={plan.id}>{plan.label}</Label>
+                        <Label htmlFor={planId}>
+                          <PlanBadge planId={planId} />
+                        </Label>
                       </div>
                     ))}
                   </div>

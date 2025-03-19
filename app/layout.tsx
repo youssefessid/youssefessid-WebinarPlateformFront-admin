@@ -5,7 +5,12 @@ import "./globals.css"
 import { ThemeProvider } from "@/components/theme/theme-provider"
 import { DataProvider } from "@/contexts/DataContext"
 import { LanguageProvider } from "@/contexts/LanguageContext"
-import { AppLayout } from "@/components/layout/app-layout/app-layout"
+import { AuthCheck } from "@/components/auth/guards/auth-check"
+import { Footer } from "@/components/layout/footer/footer"
+import { Sidebar } from "@/components/layout/navigation/sidebar"
+import { DarkModeToggle } from "@/components/theme/dark-mode-toggle"
+import { LanguageSwitcher } from "@/components/language/language-switcher"
+import { WebinovaLogo } from "@/components/ui/webinova-logo"
 
 const inter = Inter({ subsets: ["latin"] })
 
@@ -26,7 +31,21 @@ export default function RootLayout({
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
           <LanguageProvider>
             <DataProvider>
-              <AppLayout>{children}</AppLayout>
+              <AuthCheck />
+              <div className="flex flex-col min-h-screen">
+                <header className="flex justify-between items-center p-4 bg-primary text-primary-foreground">
+                  <div className="flex items-center space-x-4">
+                    <Sidebar />
+                    <WebinovaLogo height={40} brightMode={false} />
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <LanguageSwitcher />
+                    <DarkModeToggle />
+                  </div>
+                </header>
+                <main className="flex-1 p-4 md:p-6">{children}</main>
+                <Footer />
+              </div>
             </DataProvider>
           </LanguageProvider>
         </ThemeProvider>
