@@ -13,14 +13,20 @@ pipeline {
     }
     
     stages {
-        stage('Checkout') {
-            steps {
-                script {
-                    env.BRANCH_NAME = sh(script: "git rev-parse --abbrev-ref HEAD", returnStdout: true).trim()
-                    echo "Current branch: ${env.BRANCH_NAME}"
-                }
-            }
+    stage('Checkout') {
+    steps {
+        script {
+            // Ensure we are on the correct branch and fetch the latest code
+            sh '''
+            git reset --hard
+            git clean -fd
+            git checkout develop  
+            git pull origin develop
+            '''
         }
+    }
+}
+
         
         stage('Install Dependencies') {
             steps {
