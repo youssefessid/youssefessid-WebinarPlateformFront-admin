@@ -26,7 +26,7 @@ stage('Git Checkout') {
     }
 }
 
-    }
+    
 
         
         stage('Install Dependencies') {
