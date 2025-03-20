@@ -15,13 +15,17 @@ pipeline {
     stages {
     stage('Git Checkout') {
             steps {
-                echo "Checking out Git repository"
-                git branch: 'develop',
-                    credentialsId: 'git-cred',
-                    url: 'https://github.com/Talan-PFE2025/WebinarPlateformFront-admin.git'
-            }
-        }
+    withCredentials([string(credentialsId: 'git-cred')]) {
+    sh '''
+    git reset --hard
+    git clean -fd
+    git checkout develop
+    git pull https://github.com/Talan-PFE2025/WebinarPlateformFront-admin.git develop
+    '''
+}
 
+}
+    }
 
         
         stage('Install Dependencies') {
