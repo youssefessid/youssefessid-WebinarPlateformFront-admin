@@ -21,7 +21,7 @@ pipeline {
                 git reset --hard
                 git clean -fd
                 git checkout develop
-                git pull https://$GIT_USER:$GIT_PASS@github.com/your-username/your-repo.git develop
+                git pull https://$GIT_USER:$GIT_PASS@github.com/Ines-222/https://github.com/Talan-PFE2025/WebinarPlateformFront-admin.git develop
                 '''
             }
         }
