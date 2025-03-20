@@ -13,18 +13,19 @@ pipeline {
     }
     
     stages {
-    stage('Git Checkout') {
-            steps {
-    withCredentials([string(credentialsId: 'git-cred')]) {
-    sh '''
-    git reset --hard
-    git clean -fd
-    git checkout develop
-    git pull https://github.com/Talan-PFE2025/WebinarPlateformFront-admin.git develop
-    '''
+stage('Git Checkout') {
+    steps {
+        checkout([
+            $class: 'GitSCM',
+            branches: [[name: '*/develop']],
+            userRemoteConfigs: [[
+                url: 'https://github.com/Talan-PFE2025/WebinarPlateformFront-admin.git',
+                credentialsId: 'git-cred'
+            ]]
+        ])
+    }
 }
 
-}
     }
 
         
