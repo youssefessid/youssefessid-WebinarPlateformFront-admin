@@ -8,25 +8,19 @@ pipeline {
     environment {
         SONARQUBE_Server = 'SonarQube-Server'
         DOCKER_IMAGE = 'webinar-platform-frontend'
-        DOCKER_VOLUME = 'webinar_data' // Persistent volume
+        DOCKER_VOLUME = 'webinar_data' 
         CONTAINER_NAME = 'webinar-frontend'
     }
     
     stages {
-    stage('Checkout') {
-    steps {
-        script {
-            withCredentials([usernamePassword(credentialsId: 'git-cred', usernameVariable: 'GIT_USER', passwordVariable: 'GIT_PASS')]) {
-                sh '''
-                git reset --hard
-                git clean -fd
-                git checkout develop
-                git pull https://$GIT_USER:$GIT_PASS@github.com/Ines-222/https://github.com/Talan-PFE2025/WebinarPlateformFront-admin.git develop
-                '''
+    stage('Git Checkout') {
+            steps {
+                echo "Checking out Git repository"
+                git branch: 'develop',
+                    credentialsId: 'git-cred',
+                    url: 'https://github.com/Talan-PFE2025/WebinarPlateformFront-admin.git'
             }
         }
-    }
-}
 
 
         
