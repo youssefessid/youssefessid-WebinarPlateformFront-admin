@@ -16,16 +16,18 @@ pipeline {
     stage('Checkout') {
     steps {
         script {
-            // Ensure we are on the correct branch and fetch the latest code
-            sh '''
-            git reset --hard
-            git clean -fd
-            git checkout develop  
-            git pull origin develop
-            '''
+            withCredentials([usernamePassword(credentialsId: 'git-cred', usernameVariable: 'GIT_USER', passwordVariable: 'GIT_PASS')]) {
+                sh '''
+                git reset --hard
+                git clean -fd
+                git checkout develop
+                git pull https://$GIT_USER:$GIT_PASS@github.com/your-username/your-repo.git develop
+                '''
+            }
         }
     }
 }
+
 
         
         stage('Install Dependencies') {
