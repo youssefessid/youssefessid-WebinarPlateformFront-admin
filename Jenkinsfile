@@ -15,7 +15,7 @@ pipeline {
     stages {
         stage('Git Checkout') {
             steps {
-                cleanWs()  // Clean the workspace before checkout
+                cleanWs()  // Clean the workspace
                 checkout([
                     $class: 'GitSCM',
                     branches: [[name: '*/develop']],
@@ -23,8 +23,9 @@ pipeline {
                         url: 'https://github.com/Talan-PFE2025/WebinarPlateformFront-admin.git',
                         credentialsId: 'git-cred'
                     ]],
-                    poll: true  // Ensure Jenkins polls the repository for changes
+                    poll: true  // Ensure Jenkins polls for changes
                 ])
+                sh 'git log -1'  // Print the latest commit hash
             }
         }
         
@@ -69,9 +70,8 @@ pipeline {
                 script {
                     env.IMAGE_TAG = "webinar-platform-frontend:${BUILD_NUMBER}"
                     env.LATEST_TAG = "webinar-platform-frontend:latest"
-                    // Build the image with a unique tag and also tag it as latest
                     sh '''
-                    docker build -t $IMAGE_TAG .
+                    docker build --no-cache -t $IMAGE_TAG .
                     docker tag $IMAGE_TAG $LATEST_TAG
                     '''
                 }
@@ -81,14 +81,9 @@ pipeline {
         stage('Run Docker Container') {
             steps {
                 script {
-                    // Stop and remove the old container if it exists
                     sh '''
                     docker stop $CONTAINER_NAME || true
                     docker rm $CONTAINER_NAME || true
-                    '''
-                    
-                    // Run the container using the latest image tag
-                    sh '''
                     docker run -d --name $CONTAINER_NAME -p 3000:3000 -v $DOCKER_VOLUME:/app/.next $LATEST_TAG
                     '''
                 }
