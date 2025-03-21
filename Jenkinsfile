@@ -100,17 +100,6 @@ pipeline {
             }
         }
         
-        stage('Clean Volume Data') {
-            steps {
-                script {
-                    echo "Cleaning volume data to ensure fresh deployment..."
-                    sh '''
-                    # Create temporary container to clean volume
-                    docker run --rm -v ${DOCKER_VOLUME}:/data alpine:latest sh -c "rm -rf /data/* || true"
-                    '''
-                }
-            }
-        }
         
         stage('Run Docker Container') {
             steps {
