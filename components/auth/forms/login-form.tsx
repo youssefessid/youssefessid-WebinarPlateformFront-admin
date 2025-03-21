@@ -146,19 +146,6 @@ export function LoginForm() {
           </form>
         </Form>
       </CardContent>
-      <CardFooter className="flex flex-col space-y-2">
-        <div className="text-sm text-muted-foreground">
-          {t("auth.noAccount")}{" "}
-          <Link href="/inscription" className="text-primary hover:underline">
-            {t("auth.signup")}
-          </Link>
-        </div>
-        <div className="text-sm text-muted-foreground">
-          <Link href="#" className="text-primary hover:underline">
-            {t("auth.forgotPassword")}
-          </Link>
-        </div>
-      </CardFooter>
     </Card>
   )
 }
