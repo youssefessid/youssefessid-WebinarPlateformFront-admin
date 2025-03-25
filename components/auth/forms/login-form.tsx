@@ -7,10 +7,9 @@ import { z } from "zod"
 import { Button } from "@/components/ui/button"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
 import { LogIn, Loader2 } from "lucide-react"
-import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useLanguage } from "@/contexts/LanguageContext"
 import { toast } from "sonner"
@@ -63,7 +62,7 @@ export function LoginForm() {
         form.setError("password", { message: t("auth.invalidCredentials") || "Invalid email or password" })
       }
     } catch (error) {
-      console.error("Login error:", error)
+      // Erreur silencieuse en production
       toast.error(t("auth.loginError") || "An error occurred during login")
     } finally {
       setIsLoading(false)
@@ -88,7 +87,7 @@ export function LoginForm() {
                 <FormItem>
                   <FormLabel>{t("auth.email")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="email@exemple.com" {...field} />
+                    <Input placeholder="votre.email@exemple.com" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -102,7 +101,7 @@ export function LoginForm() {
                 <FormItem>
                   <FormLabel>{t("auth.password")}</FormLabel>
                   <FormControl>
-                    <Input type={showPassword ? "text" : "password"} placeholder="........" {...field} />
+                    <Input type={showPassword ? "text" : "password"} placeholder="Votre mot de passe" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -123,8 +122,6 @@ export function LoginForm() {
                 </FormItem>
               )}
             />
-
-
 
             <Button
               type="submit"

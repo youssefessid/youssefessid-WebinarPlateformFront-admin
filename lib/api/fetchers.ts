@@ -1,5 +1,4 @@
 import { API_ENDPOINTS } from "./endpoints"
-import { API_CONFIG } from "./config"
 import { mockCountries, mockIndustries, mockCompanySizes } from "./mock-data"
 
 export interface Country {
@@ -19,55 +18,24 @@ export interface CompanySize {
   label: string
 }
 
-const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
-
-async function fetchWithRetry<T>(
-  url: string,
-  retries = API_CONFIG.MAX_RETRIES,
-  timeout = API_CONFIG.API_TIMEOUT,
-): Promise<T> {
+export async function getCountries(): Promise<Country[]> {
   try {
-    console.log(`Fetching data from ${url}`)
-    const controller = new AbortController()
-    const id = setTimeout(() => controller.abort(), timeout)
-
-    const response = await fetch(url, {
+    console.log("Attempting to fetch countries from API...")
+    const response = await fetch(API_ENDPOINTS.COUNTRIES, {
       method: "GET",
       headers: {
         Accept: "application/json",
-        "Cache-Control": "no-cache",
       },
-      cache: "no-store",
-      signal: controller.signal,
+      next: { revalidate: 3600 }, // Cache for 1 hour
     })
-
-    clearTimeout(id)
 
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`)
     }
 
     const data = await response.json()
-    console.log(`Successfully fetched data from ${url}`)
-    return data
-  } catch (error) {
-    console.error(`Error fetching data from ${url}:`, error)
-    if (retries > 0) {
-      console.log(`Retrying fetch for ${url}. Attempts left: ${retries}`)
-      await delay(API_CONFIG.RETRY_DELAY)
-      return fetchWithRetry(url, retries - 1, timeout)
-    } else {
-      throw error
-    }
-  }
-}
-
-export async function getCountries(): Promise<Country[]> {
-  try {
-    console.log("Attempting to fetch countries from API...")
-    const data = await fetchWithRetry<any[]>(API_ENDPOINTS.COUNTRIES, API_CONFIG.MAX_RETRIES, 15000)
     console.log("Successfully fetched countries from API")
-    return data.map((country) => ({
+    return data.map((country: any) => ({
       code: country.cca2.toLowerCase(),
       name: country.name.common,
       flag: country.flags.svg,
@@ -83,14 +51,10 @@ export async function getCountries(): Promise<Country[]> {
 }
 
 export async function getIndustries(): Promise<Industry[]> {
-  console.log("Fetching industries (mock data)")
-  await delay(500) // Simulate API delay
   return mockIndustries
 }
 
 export async function getCompanySizes(): Promise<CompanySize[]> {
-  console.log("Fetching company sizes (mock data)")
-  await delay(500) // Simulate API delay
   return mockCompanySizes
 }
 

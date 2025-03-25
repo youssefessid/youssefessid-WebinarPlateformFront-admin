@@ -4,7 +4,7 @@ import type { UseFormReturn } from "react-hook-form"
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Checkbox } from "@/components/ui/checkbox"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { useState, useEffect } from "react"
 import { useData } from "@/contexts/DataContext"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -18,7 +18,10 @@ interface CompanyInfoStepProps {
 
 export function CompanyInfoStep({ form }: CompanyInfoStepProps) {
   const { t, language } = useLanguage()
-  const { industries, companySizes, isLoading, error } = useData()
+  const { industries = [], companySizes = [], isLoading = true, error = null } = useData()
+
+  // État local pour suivre si le composant est monté côté client
+  const [isMounted, setIsMounted] = useState(false)
 
   // Ajouter un état pour suivre les champs touchés
   const [touchedFields, setTouchedFields] = useState<Record<string, boolean>>({
@@ -26,8 +29,21 @@ export function CompanyInfoStep({ form }: CompanyInfoStepProps) {
     industry: false,
     companySize: false,
     jobTitle: false,
-    plans: false,
+    selectedPlan: false,
   })
+
+  // Marquer le composant comme monté après le premier rendu
+  useEffect(() => {
+    setIsMounted(true)
+  }, [])
+
+  // Always ensure selectedPlan is a string, not an array
+  useEffect(() => {
+    const currentValue = form.getValues("selectedPlan")
+    if (Array.isArray(currentValue) || currentValue === undefined) {
+      form.setValue("selectedPlan", "")
+    }
+  }, [form])
 
   // Fonction pour marquer un champ comme touché
   const markAsTouched = (fieldName: string) => {
@@ -43,11 +59,19 @@ export function CompanyInfoStep({ form }: CompanyInfoStepProps) {
     { id: "enterprise", label: language === "en" ? "Enterprise Plan" : "Plan Entreprise" },
   ]
 
-  // Ajouter un useEffect pour afficher des logs de débogage
-  useEffect(() => {
-    console.log("Industries loaded:", industries.length)
-    console.log("Company sizes loaded:", companySizes.length)
-  }, [industries, companySizes])
+  // Si le composant n'est pas encore monté, afficher un squelette
+  if (!isMounted) {
+    return (
+      <div className="space-y-4">
+        <Skeleton className="h-8 w-64" />
+        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-20 w-full" />
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-4">
@@ -195,38 +219,32 @@ export function CompanyInfoStep({ form }: CompanyInfoStepProps) {
 
       <FormField
         control={form.control}
-        name="plans"
-        render={() => (
+        name="selectedPlan"
+        render={({ field }) => (
           <FormItem>
-            <FormLabel>{t("register.selectPlans")}</FormLabel>
-            <div className="space-y-2">
-              {plans.map((plan) => (
-                <FormField
-                  key={plan.id}
-                  control={form.control}
-                  name="plans"
-                  render={({ field }) => {
-                    return (
-                      <FormItem key={plan.id} className="flex flex-row items-start space-x-3 space-y-0">
-                        <FormControl>
-                          <Checkbox
-                            checked={field.value?.includes(plan.id)}
-                            onCheckedChange={(checked) => {
-                              markAsTouched("plans")
-                              return checked
-                                ? field.onChange([...field.value, plan.id])
-                                : field.onChange(field.value?.filter((value: string) => value !== plan.id))
-                            }}
-                          />
-                        </FormControl>
-                        <FormLabel className="font-normal">{plan.label}</FormLabel>
-                      </FormItem>
-                    )
-                  }}
-                />
-              ))}
-            </div>
-            {touchedFields.plans && <FormMessage />}
+            <FormLabel>{language === "en" ? "Choose a plan" : "Choisir un plan"}</FormLabel>
+            <FormControl>
+              <RadioGroup
+                onValueChange={(value) => {
+                  field.onChange(value)
+                  markAsTouched("selectedPlan")
+                }}
+                value={field.value}
+                className="space-y-2"
+              >
+                {plans.map((plan) => (
+                  <FormItem key={plan.id} className="flex items-center space-x-3 space-y-0">
+                    <FormControl>
+                      <RadioGroupItem value={plan.id} id={plan.id} />
+                    </FormControl>
+                    <FormLabel htmlFor={plan.id} className="font-normal cursor-pointer">
+                      {plan.label}
+                    </FormLabel>
+                  </FormItem>
+                ))}
+              </RadioGroup>
+            </FormControl>
+            {touchedFields.selectedPlan && <FormMessage />}
           </FormItem>
         )}
       />

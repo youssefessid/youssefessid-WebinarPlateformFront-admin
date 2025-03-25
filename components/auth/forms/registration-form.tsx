@@ -45,7 +45,8 @@ const formSchema = z
     industry: z.string().min(1, { message: "Veuillez sélectionner un secteur d'activité" }),
     companySize: z.string().min(1, { message: "Veuillez sélectionner la taille de l'entreprise" }),
     jobTitle: z.string().min(2, { message: "Le titre du poste est requis" }),
-    plans: z.array(z.string()).min(1, { message: "Veuillez sélectionner au moins un plan" }),
+    plans: z.array(z.string()).optional().default([]),
+    selectedPlan: z.string().min(1, { message: "Veuillez sélectionner un plan" }),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Les mots de passe ne correspondent pas",
@@ -91,6 +92,7 @@ export default function UserRegistrationForm() {
       companySize: "",
       jobTitle: "",
       plans: [],
+      selectedPlan: "",
     },
     mode: "onChange",
   })
@@ -104,7 +106,7 @@ export default function UserRegistrationForm() {
     } else if (step === 2) {
       isValid = await form.trigger(["password", "confirmPassword"])
     } else {
-      isValid = true // Pour l'étape 3, nous permettons toujours de passer à la soumission
+      isValid = true 
     }
 
     if (isValid) {
@@ -122,10 +124,11 @@ export default function UserRegistrationForm() {
     setIsSubmitting(true)
 
     try {
-      // Vérifier si l'email existe déjà
-      const { users } = useUserStore.getState()
+      // Get users directly from the store without calling a hook inside the function
+      const users = useUserStore.getState().users
       const emailExists = users.some((user) => user.email.toLowerCase().trim() === data.email.toLowerCase().trim())
 
+      // Rest of the function remains the same
       if (emailExists) {
         form.setError("email", {
           type: "manual",
@@ -148,6 +151,14 @@ export default function UserRegistrationForm() {
 
       // Ajouter l'utilisateur au store
       const { confirmPassword, ...userData } = data
+
+      // Convert selectedPlan to plans array
+      if (data.selectedPlan) {
+        userData.plans = [data.selectedPlan]
+      } else {
+        userData.plans = []
+      }
+
       addUser(userData)
 
       // Simuler un délai pour l'effet visuel
@@ -156,7 +167,7 @@ export default function UserRegistrationForm() {
       setIsSuccess(true)
       toast.success(t("register.success"))
     } catch (error) {
-      console.error("Erreur lors de la soumission du formulaire:", error)
+      // Erreur silencieuse en production
       toast.error("Une erreur est survenue lors de la création du compte")
     } finally {
       setIsSubmitting(false)

@@ -42,6 +42,7 @@ export const translations = {
     "register.addAnother": "Add another client",
     "register.viewClients": "View clients",
     "register.creatingAccount": "Creating account...",
+    "register.selectPlans":"Select Plan",
 
     "dashboard.welcomeTitle": "Welcome to your Webinova Dashboard",
     "dashboard.welcomeDescription":
@@ -95,6 +96,7 @@ export const translations = {
     "plans.adding": "Adding...",
     "plans.modifying": "Modifying...",
     "plans.delete": "Delete",
+    
 
     "footer.allRightsReserved": "All rights reserved",
     "footer.privacyPolicy": "Privacy Policy",
@@ -120,6 +122,7 @@ export const translations = {
     "password.number": "At least one number",
     "password.special": "At least one special character",
     "register.passwordStrength": "Password strength",
+    "register.password":"Password",
   },
   fr: {
     "auth.email": "Email",
@@ -162,6 +165,8 @@ export const translations = {
     "register.addAnother": "Ajouter un autre client",
     "register.viewClients": "Voir les clients",
     "register.creatingAccount": "Création du compte...",
+    "register.password":"Mot de passe",
+    "register.selectPlans":"Choisir un plan",
 
     "dashboard.welcomeTitle": "Bienvenue sur votre Tableau de Bord Webinova",
     "dashboard.welcomeDescription":

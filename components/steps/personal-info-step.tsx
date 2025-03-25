@@ -38,9 +38,10 @@ export function PersonalInfoStep({ form }: PersonalInfoStepProps) {
 
     if (phoneValue && touchedFields.phone) {
       try {
+        // Vérifier si le numéro est valide pour n'importe quel pays
         const isValid = isPossiblePhoneNumber(phoneValue)
         if (!isValid) {
-          setPhoneError("Numéro de téléphone invalide pour le pays sélectionné")
+          setPhoneError("Numéro de téléphone invalide")
         } else {
           setPhoneError(null)
         }
@@ -151,12 +152,25 @@ export function PersonalInfoStep({ form }: PersonalInfoStepProps) {
                 onChange={(value) => {
                   field.onChange(value)
                   markAsTouched("phone")
+
+                  // Vérifier immédiatement la validité du numéro
+                  if (value) {
+                    try {
+                      const isValid = isPossiblePhoneNumber(value)
+                      setPhoneError(isValid ? null : "Numéro de téléphone invalide")
+                    } catch (e) {
+                      setPhoneError(null) // Réinitialiser l'erreur si le format n'est pas encore complet
+                    }
+                  } else {
+                    setPhoneError(null)
+                  }
                 }}
                 onCountryChange={(country) => {
                   form.setValue("country", country)
                 }}
                 className="w-full"
                 error={!!phoneError}
+                showErrorMessage={false}
               />
             </FormControl>
             {phoneError ? <p className="text-sm font-medium text-destructive">{phoneError}</p> : <FormMessage />}

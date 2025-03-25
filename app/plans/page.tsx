@@ -25,7 +25,7 @@ export default function PlansPage() {
 
     // Ajouter le nouveau plan à la liste
     setPlans([...plans, formattedPlan])
-    console.log("Nouveau plan ajouté:", formattedPlan)
+
   }
 
   return (

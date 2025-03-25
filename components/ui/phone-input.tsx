@@ -13,40 +13,56 @@ interface PhoneInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   onCountryChange?: (country: string) => void
   className?: string
   error?: boolean
+  showErrorMessage?: boolean
 }
 
-export function PhoneNumberInput({ value, onChange, onCountryChange, className, error, ...props }: PhoneInputProps) {
+export function PhoneNumberInput({
+  value,
+  onChange,
+  onCountryChange,
+  className,
+  error,
+  showErrorMessage = true,
+  ...props
+}: PhoneInputProps) {
   const [mounted, setMounted] = useState(false)
   const [isValid, setIsValid] = useState(true)
+  const [lastCheckedValue, setLastCheckedValue] = useState("")
 
   useEffect(() => {
     setMounted(true)
   }, [])
 
+  // Mise à jour de la validité et du pays
   useEffect(() => {
-    if (value) {
+    if (value && value !== lastCheckedValue) {
+      setLastCheckedValue(value)
+
       try {
+        // Vérifier si le numéro est valide pour n'importe quel pays
         const isValid = isPossiblePhoneNumber(value)
         setIsValid(isValid)
 
         // Extraire le code pays du numéro de téléphone
-        if (value && value.length > 1) {
+        if (value.length > 1 && onCountryChange) {
           try {
             const phoneNumber = parsePhoneNumber(value)
-            if (phoneNumber && phoneNumber.country && onCountryChange) {
+            if (phoneNumber && phoneNumber.country) {
               onCountryChange(phoneNumber.country)
             }
           } catch (e) {
-            console.error("Erreur lors de l'analyse du numéro de téléphone:", e)
+            // Erreur silencieuse
           }
         }
       } catch (e) {
-        setIsValid(false)
+        // Si le format n'est pas encore complet, ne pas marquer comme invalide
+        setIsValid(true)
       }
-    } else {
+    } else if (!value) {
       setIsValid(true)
+      setLastCheckedValue("")
     }
-  }, [value, onCountryChange])
+  }, [value, onCountryChange, lastCheckedValue])
 
   if (!mounted) {
     return null
@@ -61,18 +77,6 @@ export function PhoneNumberInput({ value, onChange, onCountryChange, className, 
         value={value}
         onChange={(newValue) => {
           onChange(newValue || "")
-
-          // Mettre à jour le pays lorsque l'utilisateur change de pays
-          if (newValue && onCountryChange) {
-            try {
-              const phoneNumber = parsePhoneNumber(newValue)
-              if (phoneNumber && phoneNumber.country) {
-                onCountryChange(phoneNumber.country)
-              }
-            } catch (e) {
-              console.error("Erreur lors de l'analyse du numéro de téléphone:", e)
-            }
-          }
         }}
         className={cn(
           "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background",
@@ -80,11 +84,11 @@ export function PhoneNumberInput({ value, onChange, onCountryChange, className, 
           "placeholder:text-muted-foreground",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
           "disabled:cursor-not-allowed disabled:opacity-50",
-          error || !isValid ? "border-destructive" : "",
+          error && !isValid ? "border-destructive" : "",
         )}
       />
-      {!isValid && value && (
-        <p className="text-destructive text-sm mt-1">Numéro de téléphone invalide pour le pays sélectionné</p>
+      {showErrorMessage && !isValid && value && (
+        <p className="text-destructive text-sm mt-1">Numéro de téléphone invalide</p>
       )}
     </div>
   )
