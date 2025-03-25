@@ -108,7 +108,7 @@ export function PersonalInfoStep({ form }: PersonalInfoStepProps) {
             <FormControl>
               <Input
                 type="email"
-                placeholder="votre.email@exemple.com"
+                placeholder="email@exemple.com"
                 {...field}
                 onBlur={() => {
                   field.onBlur()
