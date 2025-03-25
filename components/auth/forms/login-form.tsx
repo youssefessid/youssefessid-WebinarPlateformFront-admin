@@ -87,7 +87,7 @@ export function LoginForm() {
                 <FormItem>
                   <FormLabel>{t("auth.email")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="votre.email@exemple.com" {...field} />
+                    <Input placeholder="email@exemple.com" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
