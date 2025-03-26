@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useMemo } from "react"
+import { useState, useMemo, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
@@ -20,6 +20,8 @@ import { SearchInput } from "@/components/ui/inputs/search-input"
 import { DataTable } from "@/components/ui/data-display/data-table"
 import { ActionButtons } from "@/components/ui/actions/action-buttons"
 import { PlanBadge } from "@/components/ui/data-display/plan-badge"
+import { LoadingSpinner } from "@/components/ui/loading-spinner"
+import { Loader2 } from "lucide-react"
 
 type SortCriterion = "name" | "email" | "company" | "plan"
 
@@ -36,6 +38,11 @@ export function UserManagement() {
   const [sortCriterion, setSortCriterion] = useState<SortCriterion>("name")
   const [sortDirection, setSortDirection] = useState<"ascending" | "descending">("ascending")
   const { t, language } = useLanguage()
+  const [isClientLoaded, setIsClientLoaded] = useState(false)
+
+  useEffect(() => {
+    setIsClientLoaded(true)
+  }, [])
 
   const handleEdit = (user: User) => {
     setEditingUser(user)
@@ -95,13 +102,27 @@ export function UserManagement() {
     })
   }, [users, sortCriterion, sortDirection])
 
-  const filteredUsers = sortedUsers.filter(
-    (user) =>
-      user.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.companyName.toLowerCase().includes(searchTerm.toLowerCase()),
-  )
+  const filteredUsers = useMemo(() => {
+    return sortedUsers.filter(
+      (user) =>
+        user.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        user.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        user.companyName.toLowerCase().includes(searchTerm.toLowerCase()),
+    )
+  }, [sortedUsers, searchTerm])
+
+  // Get industry label
+  const getIndustryLabel = (value: string) => {
+    const industry = industries.find((i) => i.value === value)
+    return industry ? industry.label : value
+  }
+
+  // Get company size label
+  const getCompanySizeLabel = (value: string) => {
+    const size = companySizes.find((s) => s.value === value)
+    return size ? size.label : value
+  }
 
   // Define table columns
   const columns = [
@@ -144,6 +165,24 @@ export function UserManagement() {
     },
   ]
 
+  if (!isClientLoaded || isLoading) {
+    return (
+      <Card className="w-full border-accent">
+        <CardHeader className="bg-secondary text-secondary-foreground rounded-t-lg">
+          <div className="flex justify-between items-center">
+            <CardTitle className="text-2xl font-bold">{t("users.management")}</CardTitle>
+          </div>
+        </CardHeader>
+        <CardContent className="flex justify-center items-center py-12">
+          <div className="text-center">
+            <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto mb-4" />
+            <p className="text-muted-foreground">{t("users.loading") || "Loading users..."}</p>
+          </div>
+        </CardContent>
+      </Card>
+    )
+  }
+
   return (
     <Card className="w-full border-accent">
       <CardHeader className="bg-secondary text-secondary-foreground rounded-t-lg">
@@ -182,12 +221,18 @@ export function UserManagement() {
           </Alert>
         )}
 
-        <DataTable
-          data={filteredUsers}
-          columns={columns}
-          keyExtractor={(user) => user.id}
-          emptyMessage={t("users.noUsers")}
-        />
+        {isLoading ? (
+          <div className="flex justify-center items-center py-12">
+            <LoadingSpinner text={t("users.loading") || "Loading users..."} />
+          </div>
+        ) : (
+          <DataTable
+            data={filteredUsers}
+            columns={columns}
+            keyExtractor={(user) => user.id}
+            emptyMessage={t("users.noUsers")}
+          />
+        )}
 
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogContent className="max-w-3xl">

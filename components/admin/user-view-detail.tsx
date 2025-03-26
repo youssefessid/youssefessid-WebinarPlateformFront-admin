@@ -87,6 +87,7 @@ export function UserDetailView({ user, activeTab, setActiveTab }: UserDetailView
     return size ? size.label : value
   }
 
+  // Update the getCountryInfo function to handle flag display correctly
   const getCountryInfo = (code: string) => {
     const country = countries.find((c) => c.code === code)
     return country ? { name: country.name, flag: country.flag || "🌍" } : { name: code, flag: "🌍" }

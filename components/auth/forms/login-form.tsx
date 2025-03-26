@@ -101,7 +101,7 @@ export function LoginForm() {
                 <FormItem>
                   <FormLabel>{t("auth.password")}</FormLabel>
                   <FormControl>
-                    <Input type={showPassword ? "text" : "password"} placeholder="Votre mot de passe" {...field} />
+                    <Input type={showPassword ? "text" : "password"} placeholder="......" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

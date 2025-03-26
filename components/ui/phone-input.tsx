@@ -73,7 +73,7 @@ export function PhoneNumberInput({
       <PhoneInput
         international
         countryCallingCodeEditable={false}
-        defaultCountry="FR"
+        defaultCountry="TN"
         value={value}
         onChange={(newValue) => {
           onChange(newValue || "")

@@ -9,7 +9,14 @@ interface LanguageContextType {
   t: (key: string) => string
 }
 
-const LanguageContext = createContext<LanguageContextType | undefined>(undefined)
+// Valeur par défaut pour éviter les erreurs lors du rendu côté serveur
+const defaultContext: LanguageContextType = {
+  language: "fr",
+  setLanguage: () => {},
+  t: (key: string) => key,
+}
+
+const LanguageContext = createContext<LanguageContextType>(defaultContext)
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   // Get initial language from localStorage or default to 'fr'
@@ -46,9 +53,6 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
 export function useLanguage() {
   const context = useContext(LanguageContext)
-  if (context === undefined) {
-    throw new Error("useLanguage must be used within a LanguageProvider")
-  }
   return context
 }
 

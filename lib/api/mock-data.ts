@@ -18,7 +18,7 @@ export const mockCountries = [
   { code: "ES", name: "Espagne", prefix: "+34", flag: "🇪🇸" },
   { code: "IT", name: "Italie", prefix: "+39", flag: "🇮🇹" },
   { code: "GB", name: "Royaume-Uni", prefix: "+44", flag: "🇬🇧" },
-  { code: "US", name: "États-Unis", prefix: "+1", flag: "🇺����" },
+  { code: "US", name: "États-Unis", prefix: "+1", flag: "🇺🇸" },
   { code: "PT", name: "Portugal", prefix: "+351", flag: "🇵🇹" },
   { code: "NL", name: "Pays-Bas", prefix: "+31", flag: "🇳🇱" },
   { code: "GR", name: "Grèce", prefix: "+30", flag: "🇬🇷" },

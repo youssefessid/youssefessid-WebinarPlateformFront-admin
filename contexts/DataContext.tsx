@@ -9,6 +9,12 @@ import {
   type Industry,
   type CompanySize,
 } from "@/lib/api/fetchers"
+import { mockCountries, mockIndustries, mockCompanySizes } from "@/lib/api/mock-data"
+
+// Mock data for fallback
+// const mockCountries = [{ code: 'US', name: 'United States', flag: '🇺🇸' }];
+// const mockIndustries = [{ id: 1, name: 'Technology' }];
+// const mockCompanySizes = [{ id: 1, name: '1-10' }];
 
 interface DataContextType {
   countries: Country[]
@@ -31,17 +37,6 @@ const defaultContextValue: DataContextType = {
 
 const DataContext = createContext<DataContextType>(defaultContextValue)
 
-// Create a cache for data to avoid refetching
-const dataCache = {
-  countries: [] as Country[],
-  industries: [] as Industry[],
-  companySizes: [] as CompanySize[],
-  lastFetched: 0,
-}
-
-// Cache expiration time (30 minutes)
-const CACHE_EXPIRATION = 30 * 60 * 1000
-
 export function DataProvider({ children }: { children: ReactNode }) {
   const [countries, setCountries] = useState<Country[]>([])
   const [industries, setIndustries] = useState<Industry[]>([])
@@ -54,20 +49,50 @@ export function DataProvider({ children }: { children: ReactNode }) {
     setError(null)
 
     try {
-      // Fetch data in parallel
-      const [countriesData, industriesData, companySizesData] = await Promise.all([
+      // Fetch data in parallel with individual error handling
+      const [countriesData, industriesData, companySizesData] = await Promise.allSettled([
         getCountries(),
         getIndustries(),
         getCompanySizes(),
       ])
 
-      // Update state
-      setCountries(countriesData)
-      setIndustries(industriesData)
-      setCompanySizes(companySizesData)
+      // Process countries data
+      if (countriesData.status === "fulfilled") {
+        // Ensure all countries have a flag
+        const processedCountries = countriesData.value.map((country) => ({
+          ...country,
+          flag: country.flag || "🌍",
+        }))
+        setCountries(processedCountries)
+      } else {
+        console.error("Error loading countries:", countriesData.reason)
+        setCountries(mockCountries)
+      }
+
+      // Process industries data
+      if (industriesData.status === "fulfilled") {
+        setIndustries(industriesData.value)
+      } else {
+        console.error("Error loading industries:", industriesData.reason)
+        setIndustries(mockIndustries)
+      }
+
+      // Process company sizes data
+      if (companySizesData.status === "fulfilled") {
+        setCompanySizes(companySizesData.value)
+      } else {
+        console.error("Error loading company sizes:", companySizesData.reason)
+        setCompanySizes(mockCompanySizes)
+      }
     } catch (err) {
+      console.error("Error loading data:", err)
       // Gestion silencieuse en production
       setError("Une erreur est survenue lors du chargement des données. Les données de secours sont utilisées.")
+
+      // Ensure we have fallback data
+      setCountries(mockCountries)
+      setIndustries(mockIndustries)
+      setCompanySizes(mockCompanySizes)
     } finally {
       setIsLoading(false)
     }
