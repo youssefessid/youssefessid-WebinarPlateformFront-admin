@@ -3,13 +3,11 @@
 import { useState, useMemo, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { ArrowUpDown, Plus } from "lucide-react"
+import { Plus } from "lucide-react"
 import { useClientStore, type Client } from "@/store/clientStore"
 import { useEnterpriseStore } from "@/store/enterpriseStore"
 import { useLanguage } from "@/contexts/LanguageContext"
 import { useRouter } from "next/navigation"
-import { SearchInput } from "@/components/ui/inputs/search-input"
 import { DataTable } from "@/components/ui/data-display/data-table"
 import { ActionButtons } from "@/components/ui/actions/action-buttons"
 import { LoadingSpinner } from "@/components/ui/loading-spinner"
@@ -150,21 +148,32 @@ export default function ClientsPage() {
       key: "name",
       header: t("client.name"),
       cell: (client: Client) => `${client.firstName} ${client.lastName}`,
+      enableSorting: true,
+      enableFiltering: true,
     },
     {
       key: "email",
       header: t("client.email"),
       cell: (client: Client) => client.email,
+      enableSorting: true,
+      enableFiltering: true,
     },
     {
       key: "enterprise",
       header: t("client.enterprise"),
       cell: (client: Client) => getEnterpriseName(client.enterpriseId),
+      enableSorting: true,
+      enableFiltering: true,
+      filterValue: (client: Client) => getEnterpriseName(client.enterpriseId),
     },
     {
       key: "role",
       header: t("client.role"),
       cell: (client: Client) => <Badge variant={getRoleBadgeVariant(client.role)}>{getRoleLabel(client.role)}</Badge>,
+      enableSorting: true,
+      enableFiltering: true,
+      // Ajouter cette fonction pour permettre le filtrage par rôle
+      filterValue: (client: Client) => getRoleLabel(client.role),
     },
     {
       key: "actions",
@@ -176,6 +185,8 @@ export default function ClientsPage() {
           onDelete={() => handleDelete(client.id)}
         />
       ),
+      enableSorting: false,
+      enableFiltering: false,
     },
   ]
 
@@ -206,40 +217,20 @@ export default function ClientsPage() {
         </CardHeader>
         <CardContent>
           <div className="flex justify-between items-center mb-4 mt-4">
-            <div className="flex items-center space-x-4">
-              <SearchInput
-                value={searchTerm}
-                onChange={setSearchTerm}
-                placeholder={t("client.search")}
-                className="w-64"
-              />
-              <Select value={sortCriterion} onValueChange={(value) => handleSort(value as SortCriterion)}>
-                <SelectTrigger className="w-[180px]">
-                  <SelectValue placeholder={t("client.sortBy")} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="name">{t("client.name")}</SelectItem>
-                  <SelectItem value="email">{t("client.email")}</SelectItem>
-                  <SelectItem value="enterprise">{t("client.enterprise")}</SelectItem>
-                  <SelectItem value="role">{t("client.role")}</SelectItem>
-                </SelectContent>
-              </Select>
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => setSortDirection(sortDirection === "ascending" ? "descending" : "ascending")}
-              >
-                <ArrowUpDown className="h-4 w-4" />
-              </Button>
-            </div>
-          </div>
+
+          
 
           <DataTable
-            data={filteredClients}
+            data={clients}
             columns={columns}
             keyExtractor={(client) => client.id}
             emptyMessage={t("client.noClients")}
+            onSort={(key, direction) => {
+              setSortCriterion(key as SortCriterion)
+              setSortDirection(direction)
+            }}
           />
+          </div>
         </CardContent>
       </Card>
     </main>

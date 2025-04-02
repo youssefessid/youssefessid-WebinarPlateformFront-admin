@@ -9,13 +9,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Input } from "@/components/ui/input"
-import { ArrowUpDown, Plus } from "lucide-react"
+import { Plus } from "lucide-react"
 import { useData } from "@/contexts/DataContext"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { useEnterpriseStore, type Enterprise } from "@/store/enterpriseStore"
 import { useLanguage } from "@/contexts/LanguageContext"
 import { useRouter } from "next/navigation"
-import { SearchInput } from "@/components/ui/inputs/search-input"
 import { DataTable } from "@/components/ui/data-display/data-table"
 import { ActionButtons } from "@/components/ui/actions/action-buttons"
 import { PlanBadge } from "@/components/ui/data-display/plan-badge"
@@ -125,6 +124,8 @@ export default function AdminPage() {
       key: "name",
       header: t("enterprise.name"),
       cell: (enterprise: Enterprise) => enterprise.name,
+      enableSorting: true,
+      enableFiltering: true,
     },
     {
       key: "industry",
@@ -132,6 +133,9 @@ export default function AdminPage() {
       cell: (enterprise: Enterprise) => {
         return getIndustryLabel(enterprise.industry)
       },
+      enableSorting: true,
+      enableFiltering: true,
+      filterValue: (enterprise: Enterprise) => getIndustryLabel(enterprise.industry),
     },
     {
       key: "size",
@@ -139,6 +143,9 @@ export default function AdminPage() {
       cell: (enterprise: Enterprise) => {
         return getCompanySizeLabel(enterprise.size)
       },
+      enableSorting: true,
+      enableFiltering: true,
+      filterValue: (enterprise: Enterprise) => getCompanySizeLabel(enterprise.size),
     },
     {
       key: "plans",
@@ -150,6 +157,26 @@ export default function AdminPage() {
           ))}
         </div>
       ),
+      enableSorting: true,
+      enableFiltering: true,
+      // Ajouter cette fonction pour permettre le filtrage par plan
+      filterValue: (enterprise: Enterprise) => {
+        // Convertir les plans en texte filtrable
+        return enterprise.plans
+          .map((plan) => {
+            switch (plan) {
+              case "basic":
+                return language === "en" ? "Basic Plan" : "Plan Basique"
+              case "premium":
+                return language === "en" ? "Premium Plan" : "Plan Premium"
+              case "enterprise":
+                return language === "en" ? "Enterprise Plan" : "Plan Entreprise"
+              default:
+                return plan
+            }
+          })
+          .join(" ")
+      },
     },
     {
       key: "actions",
@@ -161,6 +188,8 @@ export default function AdminPage() {
           onDelete={() => handleDelete(enterprise.id)}
         />
       ),
+      enableSorting: false,
+      enableFiltering: false,
     },
   ]
 
@@ -188,7 +217,8 @@ export default function AdminPage() {
           <h1 className="text-3xl font-bold text-center mb-8 text-primary">
             {language === "en" ? "Entreprise Management" : "Gestion des Entreprises"}
           </h1>
-          <Card className="w-full border-accent">
+          
+    <Card className="w-full border-accent">
       <CardHeader className="bg-secondary text-secondary-foreground rounded-t-lg">
         <div className="flex justify-between items-center">
           <CardTitle className="text-2xl font-bold">{t("enterprise.management")}</CardTitle>
@@ -200,33 +230,8 @@ export default function AdminPage() {
       </CardHeader>
       <CardContent>
         <div className="flex justify-between items-center mb-4 mt-4">
-          <div className="flex items-center space-x-4">
-            <SearchInput
-              value={searchTerm}
-              onChange={setSearchTerm}
-              placeholder={t("enterprise.search")}
-              className="w-64"
-            />
-            <Select value={sortCriterion} onValueChange={(value) => handleSort(value as SortCriterion)}>
-              <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder={t("enterprise.sortBy")} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="name">{t("enterprise.name")}</SelectItem>
-                <SelectItem value="industry">{t("enterprise.industry")}</SelectItem>
-                <SelectItem value="size">{t("enterprise.size")}</SelectItem>
-                <SelectItem value="plan">{t("enterprise.plans")}</SelectItem>
-              </SelectContent>
-            </Select>
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={() => setSortDirection(sortDirection === "ascending" ? "descending" : "ascending")}
-            >
-              <ArrowUpDown className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
+ 
+        
 
         {error && (
           <Alert variant="destructive" className="mb-4">
@@ -240,10 +245,14 @@ export default function AdminPage() {
           </div>
         ) : (
           <DataTable
-            data={filteredEnterprises}
+            data={enterprises}
             columns={columns}
             keyExtractor={(enterprise) => enterprise.id}
             emptyMessage={t("enterprise.noEnterprises")}
+            onSort={(key, direction) => {
+              setSortCriterion(key as SortCriterion)
+              setSortDirection(direction)
+            }}
           />
         )}
 
@@ -401,10 +410,11 @@ export default function AdminPage() {
             </div>
           </DialogContent>
         </Dialog>
+        </div>
       </CardContent>
+      
     </Card>
-        </main>
-
+    </main>
   )
 }
 
