@@ -454,4 +454,3 @@ export function EnterpriseDetailView({ enterprise, activeTab, setActiveTab }: En
     </div>
   )
 }
-

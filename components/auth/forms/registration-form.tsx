@@ -106,7 +106,7 @@ export default function UserRegistrationForm() {
     } else if (step === 2) {
       isValid = await form.trigger(["password", "confirmPassword"])
     } else {
-      isValid = true 
+      isValid = true
     }
 
     if (isValid) {
@@ -245,4 +245,3 @@ export default function UserRegistrationForm() {
     </Card>
   )
 }
-

@@ -123,4 +123,3 @@ export function useData() {
   // Ne plus lancer d'erreur si le contexte n'est pas disponible
   return context
 }
-

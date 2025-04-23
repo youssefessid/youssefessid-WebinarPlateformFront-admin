@@ -217,23 +217,19 @@ export default function ClientsPage() {
         </CardHeader>
         <CardContent>
           <div className="flex justify-between items-center mb-4 mt-4">
-
-          
-
-          <DataTable
-            data={clients}
-            columns={columns}
-            keyExtractor={(client) => client.id}
-            emptyMessage={t("client.noClients")}
-            onSort={(key, direction) => {
-              setSortCriterion(key as SortCriterion)
-              setSortDirection(direction)
-            }}
-          />
+            <DataTable
+              data={clients}
+              columns={columns}
+              keyExtractor={(client) => client.id}
+              emptyMessage={t("client.noClients")}
+              onSort={(key, direction) => {
+                setSortCriterion(key as SortCriterion)
+                setSortDirection(direction)
+              }}
+            />
           </div>
         </CardContent>
       </Card>
     </main>
   )
 }
-

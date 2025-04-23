@@ -9,4 +9,3 @@ export const API_CONFIG = {
   // Delay between retries (in milliseconds)
   RETRY_DELAY: 1000 as const, // 1 second
 }
-

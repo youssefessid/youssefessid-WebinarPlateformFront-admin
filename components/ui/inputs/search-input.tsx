@@ -24,4 +24,3 @@ export function SearchInput({ value, onChange, placeholder = "Search...", classN
     </div>
   )
 }
-

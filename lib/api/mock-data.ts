@@ -78,4 +78,3 @@ export const mockCompanySizes = [
   { value: "501-1000", label: "501-1000 employés" },
   { value: "1001+", label: "Plus de 1000 employés" },
 ]
-

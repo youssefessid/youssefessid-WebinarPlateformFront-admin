@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Home, Building, UserPlus, Menu, X, Package, Users, Plus } from "lucide-react"
+import { Home, Building, UserPlus, Menu, X, Package, Users, Plus, FolderTree, FolderOpen, Tag } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { useState, useEffect } from "react"
@@ -38,6 +38,9 @@ export function Sidebar() {
     { href: "/admin/clients", label: t("nav.clients"), icon: Users },
     { href: "/admin/add-client", label: t("nav.addMemberClient"), icon: UserPlus },
     { href: "/plans", label: t("nav.plans"), icon: Package },
+    { href: "/admin/categories", label: t("nav.categories"), icon: FolderTree },
+    { href: "/admin/subcategories", label: t("nav.subcategories"), icon: FolderOpen },
+    { href: "/admin/tags", label: t("nav.tags"), icon: Tag },
   ]
 
   const toggleSidebar = () => setIsOpen(!isOpen)
@@ -116,4 +119,3 @@ export function Sidebar() {
     </>
   )
 }
-

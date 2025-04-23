@@ -6,4 +6,3 @@ export interface Plan {
   features: string[]
   color: string
 }
-

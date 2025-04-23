@@ -20,4 +20,3 @@ export const usePlanStore = create<PlanStore>((set) => ({
       plans: state.plans.filter((plan) => plan.id !== planId),
     })),
 }))
-

@@ -163,4 +163,3 @@ export function DataTable<T>({
     </Table>
   )
 }
-

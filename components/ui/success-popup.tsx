@@ -66,4 +66,3 @@ export function SuccessPopup({ title, message, redirectUrl, redirectLabel, open,
     </Dialog>
   )
 }
-

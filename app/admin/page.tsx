@@ -212,209 +212,212 @@ export default function AdminPage() {
   }
 
   return (
-        <main className="container mx-auto py-10 px-4 md:px-6">
-          <AuthCheck />
-          <h1 className="text-3xl font-bold text-center mb-8 text-primary">
-            {language === "en" ? "Entreprise Management" : "Gestion des Entreprises"}
-          </h1>
-          
-    <Card className="w-full border-accent">
-      <CardHeader className="bg-secondary text-secondary-foreground rounded-t-lg">
-        <div className="flex justify-between items-center">
-          <CardTitle className="text-2xl font-bold">{t("enterprise.management")}</CardTitle>
-          <Button onClick={() => router.push("/admin/add-enterprise")} className="flex items-center gap-2">
-            <Plus className="h-4 w-4" />
-            {t("enterprise.addEnterprise")}
-          </Button>
-        </div>
-      </CardHeader>
-      <CardContent>
-        <div className="flex justify-between items-center mb-4 mt-4">
- 
-        
+    <main className="container mx-auto py-10 px-4 md:px-6">
+      <AuthCheck />
+      <h1 className="text-3xl font-bold text-center mb-8 text-primary">
+        {language === "en" ? "Entreprise Management" : "Gestion des Entreprises"}
+      </h1>
 
-        {error && (
-          <Alert variant="destructive" className="mb-4">
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
-        )}
-
-        {isLoading ? (
-          <div className="flex justify-center items-center py-12">
-            <LoadingSpinner text={t("enterprise.loading") || "Loading enterprises..."} />
+      <Card className="w-full border-accent">
+        <CardHeader className="bg-secondary text-secondary-foreground rounded-t-lg">
+          <div className="flex justify-between items-center">
+            <CardTitle className="text-2xl font-bold">{t("enterprise.management")}</CardTitle>
+            <Button onClick={() => router.push("/admin/add-enterprise")} className="flex items-center gap-2">
+              <Plus className="h-4 w-4" />
+              {t("enterprise.addEnterprise")}
+            </Button>
           </div>
-        ) : (
-          <DataTable
-            data={enterprises}
-            columns={columns}
-            keyExtractor={(enterprise) => enterprise.id}
-            emptyMessage={t("enterprise.noEnterprises")}
-            onSort={(key, direction) => {
-              setSortCriterion(key as SortCriterion)
-              setSortDirection(direction)
-            }}
-          />
-        )}
-
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogContent className="max-w-3xl">
-            <DialogHeader>
-              <DialogTitle>{t("enterprise.editEnterprise")}</DialogTitle>
-            </DialogHeader>
-            {editingEnterprise && (
-              <Tabs defaultValue="details" className="w-full">
-                <TabsList className="grid w-full grid-cols-2">
-                  <TabsTrigger value="details">{t("tabs.details")}</TabsTrigger>
-                  <TabsTrigger value="plan">{t("enterprise.plans")}</TabsTrigger>
-                </TabsList>
-                <TabsContent value="details">
-                  <div className="space-y-4">
-                    <div>
-                      <Label htmlFor="name">{t("enterprise.name")}</Label>
-                      <Input
-                        id="name"
-                        value={editingEnterprise.name}
-                        onChange={(e) => setEditingEnterprise({ ...editingEnterprise, name: e.target.value })}
-                      />
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <Label htmlFor="contactEmail">{t("enterprise.contactEmail")}</Label>
-                        <Input
-                          id="contactEmail"
-                          type="email"
-                          value={editingEnterprise.contactEmail}
-                          onChange={(e) => setEditingEnterprise({ ...editingEnterprise, contactEmail: e.target.value })}
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor="contactPhone">{t("enterprise.contactPhone")}</Label>
-                        <Input
-                          id="contactPhone"
-                          value={editingEnterprise.contactPhone}
-                          onChange={(e) => setEditingEnterprise({ ...editingEnterprise, contactPhone: e.target.value })}
-                        />
-                      </div>
-                    </div>
-                    <div>
-                      <Label htmlFor="address">{t("enterprise.address")}</Label>
-                      <Input
-                        id="address"
-                        value={editingEnterprise.address}
-                        onChange={(e) => setEditingEnterprise({ ...editingEnterprise, address: e.target.value })}
-                      />
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <Label htmlFor="industry">{t("enterprise.industry")}</Label>
-                        {isLoading ? (
-                          <div className="h-10 w-full bg-muted animate-pulse rounded-md"></div>
-                        ) : (
-                          <Select
-                            value={editingEnterprise.industry}
-                            onValueChange={(value) => setEditingEnterprise({ ...editingEnterprise, industry: value })}
-                          >
-                            <SelectTrigger>
-                              <SelectValue
-                                placeholder={
-                                  language === "en" ? "Select an industry" : "Sélectionnez un secteur d'activité"
-                                }
-                              />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {industries.map((industry) => (
-                                <SelectItem key={industry.value} value={industry.value}>
-                                  {industry.label}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        )}
-                      </div>
-                      <div>
-                        <Label htmlFor="size">{t("enterprise.size")}</Label>
-                        {isLoading ? (
-                          <div className="h-10 w-full bg-muted animate-pulse rounded-md"></div>
-                        ) : (
-                          <Select
-                            value={editingEnterprise.size}
-                            onValueChange={(value) => setEditingEnterprise({ ...editingEnterprise, size: value })}
-                          >
-                            <SelectTrigger>
-                              <SelectValue
-                                placeholder={
-                                  language === "en" ? "Select company size" : "Sélectionnez la taille de l'entreprise"
-                                }
-                              />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {companySizes.map((size) => (
-                                <SelectItem key={size.value} value={size.value}>
-                                  {size.label}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </TabsContent>
-                <TabsContent value="plan">
-                  <div className="space-y-4">
-                    <Label>{language === "en" ? "Select Plan" : "Sélectionner un Plan"}</Label>
-                    <RadioGroup
-                      value={editingEnterprise.plans[0] || ""}
-                      onValueChange={(value) => {
-                        setEditingEnterprise({
-                          ...editingEnterprise,
-                          plans: [value],
-                        })
-                      }}
-                      className="space-y-4"
-                    >
-                      {["basic", "premium", "enterprise"].map((plan) => (
-                        <div key={plan} className="flex items-center space-x-2 rounded-md border p-4">
-                          <RadioGroupItem value={plan} id={`edit-${plan}`} />
-                          <Label htmlFor={`edit-${plan}`} className="flex-1">
-                            <div className="font-medium">
-                              {plan === "basic"
-                                ? language === "en"
-                                  ? "Basic Plan"
-                                  : "Plan Basique"
-                                : plan === "premium"
-                                  ? language === "en"
-                                    ? "Premium Plan"
-                                    : "Plan Premium"
-                                  : language === "en"
-                                    ? "Enterprise Plan"
-                                    : "Plan Entreprise"}
-                            </div>
-                            <div className="text-sm text-muted-foreground">
-                              {plan === "basic" ? "29€" : plan === "premium" ? "99€" : "299€"} /
-                              {language === "en" ? " month" : " mois"}
-                            </div>
-                          </Label>
-                        </div>
-                      ))}
-                    </RadioGroup>
-                  </div>
-                </TabsContent>
-              </Tabs>
+        </CardHeader>
+        <CardContent>
+          <div className="flex justify-between items-center mb-4 mt-4">
+            {error && (
+              <Alert variant="destructive" className="mb-4">
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
             )}
-            <div className="flex justify-end space-x-2 mt-4">
-              <Button variant="outline" onClick={() => setIsDialogOpen(false)}>
-                {t("enterprise.cancel")}
-              </Button>
-              <Button onClick={() => handleSave(editingEnterprise!)}>{t("enterprise.save")}</Button>
-            </div>
-          </DialogContent>
-        </Dialog>
-        </div>
-      </CardContent>
-      
-    </Card>
+
+            {isLoading ? (
+              <div className="flex justify-center items-center py-12">
+                <LoadingSpinner text={t("enterprise.loading") || "Loading enterprises..."} />
+              </div>
+            ) : (
+              <DataTable
+                data={enterprises}
+                columns={columns}
+                keyExtractor={(enterprise) => enterprise.id}
+                emptyMessage={t("enterprise.noEnterprises")}
+                onSort={(key, direction) => {
+                  setSortCriterion(key as SortCriterion)
+                  setSortDirection(direction)
+                }}
+              />
+            )}
+
+            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+              <DialogContent className="max-w-3xl">
+                <DialogHeader>
+                  <DialogTitle>{t("enterprise.editEnterprise")}</DialogTitle>
+                </DialogHeader>
+                {editingEnterprise && (
+                  <Tabs defaultValue="details" className="w-full">
+                    <TabsList className="grid w-full grid-cols-2">
+                      <TabsTrigger value="details">{t("tabs.details")}</TabsTrigger>
+                      <TabsTrigger value="plan">{t("enterprise.plans")}</TabsTrigger>
+                    </TabsList>
+                    <TabsContent value="details">
+                      <div className="space-y-4">
+                        <div>
+                          <Label htmlFor="name">{t("enterprise.name")}</Label>
+                          <Input
+                            id="name"
+                            value={editingEnterprise.name}
+                            onChange={(e) => setEditingEnterprise({ ...editingEnterprise, name: e.target.value })}
+                          />
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <Label htmlFor="contactEmail">{t("enterprise.contactEmail")}</Label>
+                            <Input
+                              id="contactEmail"
+                              type="email"
+                              value={editingEnterprise.contactEmail}
+                              onChange={(e) =>
+                                setEditingEnterprise({ ...editingEnterprise, contactEmail: e.target.value })
+                              }
+                            />
+                          </div>
+                          <div>
+                            <Label htmlFor="contactPhone">{t("enterprise.contactPhone")}</Label>
+                            <Input
+                              id="contactPhone"
+                              value={editingEnterprise.contactPhone}
+                              onChange={(e) =>
+                                setEditingEnterprise({ ...editingEnterprise, contactPhone: e.target.value })
+                              }
+                            />
+                          </div>
+                        </div>
+                        <div>
+                          <Label htmlFor="address">{t("enterprise.address")}</Label>
+                          <Input
+                            id="address"
+                            value={editingEnterprise.address}
+                            onChange={(e) => setEditingEnterprise({ ...editingEnterprise, address: e.target.value })}
+                          />
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <Label htmlFor="industry">{t("enterprise.industry")}</Label>
+                            {isLoading ? (
+                              <div className="h-10 w-full bg-muted animate-pulse rounded-md"></div>
+                            ) : (
+                              <Select
+                                value={editingEnterprise.industry}
+                                onValueChange={(value) =>
+                                  setEditingEnterprise({ ...editingEnterprise, industry: value })
+                                }
+                              >
+                                <SelectTrigger>
+                                  <SelectValue
+                                    placeholder={
+                                      language === "en" ? "Select an industry" : "Sélectionnez un secteur d'activité"
+                                    }
+                                  />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {industries.map((industry) => (
+                                    <SelectItem key={industry.value} value={industry.value}>
+                                      {industry.label}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            )}
+                          </div>
+                          <div>
+                            <Label htmlFor="size">{t("enterprise.size")}</Label>
+                            {isLoading ? (
+                              <div className="h-10 w-full bg-muted animate-pulse rounded-md"></div>
+                            ) : (
+                              <Select
+                                value={editingEnterprise.size}
+                                onValueChange={(value) => setEditingEnterprise({ ...editingEnterprise, size: value })}
+                              >
+                                <SelectTrigger>
+                                  <SelectValue
+                                    placeholder={
+                                      language === "en"
+                                        ? "Select company size"
+                                        : "Sélectionnez la taille de l'entreprise"
+                                    }
+                                  />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {companySizes.map((size) => (
+                                    <SelectItem key={size.value} value={size.value}>
+                                      {size.label}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </TabsContent>
+                    <TabsContent value="plan">
+                      <div className="space-y-4">
+                        <Label>{language === "en" ? "Select Plan" : "Sélectionner un Plan"}</Label>
+                        <RadioGroup
+                          value={editingEnterprise.plans[0] || ""}
+                          onValueChange={(value) => {
+                            setEditingEnterprise({
+                              ...editingEnterprise,
+                              plans: [value],
+                            })
+                          }}
+                          className="space-y-4"
+                        >
+                          {["basic", "premium", "enterprise"].map((plan) => (
+                            <div key={plan} className="flex items-center space-x-2 rounded-md border p-4">
+                              <RadioGroupItem value={plan} id={`edit-${plan}`} />
+                              <Label htmlFor={`edit-${plan}`} className="flex-1">
+                                <div className="font-medium">
+                                  {plan === "basic"
+                                    ? language === "en"
+                                      ? "Basic Plan"
+                                      : "Plan Basique"
+                                    : plan === "premium"
+                                      ? language === "en"
+                                        ? "Premium Plan"
+                                        : "Plan Premium"
+                                      : language === "en"
+                                        ? "Enterprise Plan"
+                                        : "Plan Entreprise"}
+                                </div>
+                                <div className="text-sm text-muted-foreground">
+                                  {plan === "basic" ? "29€" : plan === "premium" ? "99€" : "299€"} /
+                                  {language === "en" ? " month" : " mois"}
+                                </div>
+                              </Label>
+                            </div>
+                          ))}
+                        </RadioGroup>
+                      </div>
+                    </TabsContent>
+                  </Tabs>
+                )}
+                <div className="flex justify-end space-x-2 mt-4">
+                  <Button variant="outline" onClick={() => setIsDialogOpen(false)}>
+                    {t("enterprise.cancel")}
+                  </Button>
+                  <Button onClick={() => handleSave(editingEnterprise!)}>{t("enterprise.save")}</Button>
+                </div>
+              </DialogContent>
+            </Dialog>
+          </div>
+        </CardContent>
+      </Card>
     </main>
   )
 }
-

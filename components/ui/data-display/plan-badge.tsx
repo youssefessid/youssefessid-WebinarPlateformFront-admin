@@ -67,4 +67,3 @@ export function PlanBadge({ planId, size = "md", className = "" }: PlanBadgeProp
     </Badge>
   )
 }
-

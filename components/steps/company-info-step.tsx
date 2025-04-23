@@ -251,4 +251,3 @@ export function CompanyInfoStep({ form }: CompanyInfoStepProps) {
     </div>
   )
 }
-

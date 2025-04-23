@@ -16,4 +16,3 @@ export function PageContainer({ children, maxWidth = "full", className }: PageCo
     </main>
   )
 }
-

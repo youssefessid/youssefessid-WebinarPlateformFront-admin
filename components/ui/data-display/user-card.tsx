@@ -63,4 +63,3 @@ export function UserCard({ user, showPlans = false, className = "" }: UserCardPr
     </Card>
   )
 }
-

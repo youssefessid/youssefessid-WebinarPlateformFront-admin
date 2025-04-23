@@ -73,4 +73,3 @@ export function WebinovaLogo({ width = 140, height = 40, className = "", brightM
     </svg>
   )
 }
-

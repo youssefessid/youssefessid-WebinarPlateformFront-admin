@@ -507,4 +507,3 @@ export function UserDetailView({ user, activeTab, setActiveTab }: UserDetailView
     </div>
   )
 }
-

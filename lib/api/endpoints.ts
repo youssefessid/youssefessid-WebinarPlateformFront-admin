@@ -5,4 +5,3 @@ export const API_ENDPOINTS = {
   // Nous n'avons pas d'API externe valide pour les industries et les tailles d'entreprise,
   // donc nous allons utiliser des données mock
 }
-

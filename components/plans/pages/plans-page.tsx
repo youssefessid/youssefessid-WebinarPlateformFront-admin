@@ -45,4 +45,3 @@ export function PlansPage() {
     </PageContainer>
   )
 }
-

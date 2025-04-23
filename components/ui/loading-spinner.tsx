@@ -1,5 +1,3 @@
-"use client"
-
 import { Loader2 } from "lucide-react"
 
 interface LoadingSpinnerProps {
@@ -17,3 +15,5 @@ export function LoadingSpinner({ size = 24, className = "", text }: LoadingSpinn
   )
 }
 
+// Also export as default for backward compatibility
+export default LoadingSpinner

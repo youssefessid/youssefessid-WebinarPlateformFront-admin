@@ -19,4 +19,3 @@ export function AppHeader() {
     </header>
   )
 }
-

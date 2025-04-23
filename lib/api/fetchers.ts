@@ -72,4 +72,3 @@ export async function getIndustries(): Promise<Industry[]> {
 export async function getCompanySizes(): Promise<CompanySize[]> {
   return mockCompanySizes
 }
-

@@ -55,4 +55,3 @@ export function useLanguage() {
   const context = useContext(LanguageContext)
   return context
 }
-

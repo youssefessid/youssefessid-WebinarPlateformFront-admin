@@ -180,4 +180,3 @@ export function PersonalInfoStep({ form }: PersonalInfoStepProps) {
     </div>
   )
 }
-

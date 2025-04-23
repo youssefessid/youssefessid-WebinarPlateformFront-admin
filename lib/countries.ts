@@ -17,4 +17,3 @@ export const countries = [
   { code: "US", name: "États-Unis", prefix: "+1" },
   { code: "Other", name: "Autre pays", prefix: "" },
 ]
-
