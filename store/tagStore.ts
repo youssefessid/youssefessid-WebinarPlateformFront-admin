@@ -17,7 +17,7 @@ interface TagState {
   deleteTag: (id: number) => Promise<boolean>
 }
 
-const API_BASE_URL = "https://i9ahgy32kl.execute-api.eu-west-1.amazonaws.com/dev"
+const API_BASE_URL = "https://22g4e9l7oa.execute-api.eu-west-1.amazonaws.com/dev"
 
 export const useTagStore = create<TagState>((set, get) => ({
   tags: [],

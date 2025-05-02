@@ -13,7 +13,7 @@ interface SubcategoryState {
   getSubcategoriesByCategoryId: (categoryId: number) => Promise<Subcategory[]>
 }
 
-const API_BASE_URL = "https://i9ahgy32kl.execute-api.eu-west-1.amazonaws.com/dev"
+const API_BASE_URL = "https://22g4e9l7oa.execute-api.eu-west-1.amazonaws.com/dev"
 
 export const useSubcategoryStore = create<SubcategoryState>((set, get) => ({
   subcategories: [],

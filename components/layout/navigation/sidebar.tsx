@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Home, Building, UserPlus, Menu, X, Package, Users, Plus, FolderTree, FolderOpen, Tag } from "lucide-react"
+import { Home, Menu, X, Package, FolderTree, FolderOpen, Tag, Users, Calendar } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { useState, useEffect } from "react"
@@ -10,8 +10,6 @@ import { motion, AnimatePresence } from "framer-motion"
 import { WebinovaLogo } from "@/components/ui/webinova-logo"
 import { useLanguage } from "@/contexts/LanguageContext"
 import { LogoutButton } from "@/components/auth/logout-button"
-import { useClientStore } from "@/store/clientStore"
-import { useEnterpriseStore } from "@/store/enterpriseStore"
 
 export function Sidebar() {
   const pathname = usePathname()
@@ -21,22 +19,17 @@ export function Sidebar() {
   const [searchTerm, setSearchTerm] = useState("")
   const [showUsers, setShowUsers] = useState(false)
 
-  // Récupérer les clients et les entreprises
-  const { clients } = useClientStore()
-  const { enterprises } = useEnterpriseStore()
-
   useEffect(() => {
     // Check if user is authenticated
     const isLoggedIn = localStorage.getItem("isLoggedIn") === "true"
     setIsAuthenticated(isLoggedIn)
   }, [])
 
+  // Updated navigation links to include subscriptions
   const links = [
     { href: "/dashboard", label: t("nav.home"), icon: Home },
-    { href: "/admin", label: t("nav.enterprises"), icon: Building },
-    { href: "/admin/add-enterprise", label: t("nav.addEnterprise"), icon: Plus },
-    { href: "/admin/clients", label: t("nav.clients"), icon: Users },
-    { href: "/admin/add-client", label: t("nav.addMemberClient"), icon: UserPlus },
+    { href: "/admin/client-management", label: t("nav.clients"), icon: Users },
+    { href: "/admin/subscriptions", label: t("nav.subscriptions"), icon: Calendar },
     { href: "/plans", label: t("nav.plans"), icon: Package },
     { href: "/admin/categories", label: t("nav.categories"), icon: FolderTree },
     { href: "/admin/subcategories", label: t("nav.subcategories"), icon: FolderOpen },
@@ -44,17 +37,6 @@ export function Sidebar() {
   ]
 
   const toggleSidebar = () => setIsOpen(!isOpen)
-
-  // Fonction pour obtenir le nom de l'entreprise
-  const getEnterpriseName = (enterpriseId) => {
-    const enterprise = enterprises.find((e) => e.id === enterpriseId)
-    return enterprise ? enterprise.name : "Unknown Enterprise"
-  }
-
-  // Obtenir les initiales pour l'avatar
-  const getInitials = (firstName, lastName) => {
-    return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase()
-  }
 
   return (
     <>

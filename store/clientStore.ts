@@ -1,89 +1,157 @@
 import { create } from "zustand"
-import { persist, createJSONStorage } from "zustand/middleware"
+import type { Client } from "@/types/Client"
 
-// Update the Client interface to include the expanded role options
-export interface Client {
-  id: string
-  firstName: string
-  lastName: string
-  email: string
-  phone: string
-  jobTitle: string
-  enterpriseId: string
-  role: "administrator" | "webinar_organizer" | "speaker" | "moderator"
-  createdAt: string
-}
-
-interface ClientStore {
+interface ClientState {
   clients: Client[]
-  addClient: (client: Omit<Client, "id" | "createdAt">) => Client
-  updateClient: (updatedClient: Client) => void
-  deleteClient: (clientId: string) => void
-  getClients: () => Client[]
-  getClientsByEnterpriseId: (enterpriseId: string) => Client[]
-  getClientByEmail: (email: string) => Client | undefined
+  isLoading: boolean
+  error: string | null
+  fetchClients: () => Promise<void>
+  getClientById: (id: number) => Promise<Client | undefined>
+  createClient: (client: Partial<Client>) => Promise<Client | undefined>
+  createClientWithPlan: (client: Partial<Client>, planId: number) => Promise<Client | undefined>
+  updateClient: (id: number, client: Partial<Client>) => Promise<Client | undefined>
+  deleteClient: (id: number) => Promise<boolean>
 }
 
-export const useClientStore = create<ClientStore>()(
-  persist(
-    (set, get) => ({
-      // Update the sample data with the new role options
-      clients: [
-        {
-          id: "1",
-          firstName: "Ines",
-          lastName: "Boukhris",
-          email: "inesboukhris@gmail.com",
-          phone: "+216555555222",
-          jobTitle: "Développeur",
-          enterpriseId: "1", // Tech Co
-          role: "administrator",
-          createdAt: "2023-10-15T14:30:00Z",
+const API_BASE_URL = "https://22g4e9l7oa.execute-api.eu-west-1.amazonaws.com/dev"
+
+export const useClientStore = create<ClientState>((set, get) => ({
+  clients: [],
+  isLoading: false,
+  error: null,
+
+  fetchClients: async () => {
+    set({ isLoading: true, error: null })
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/clients`)
+      if (!response.ok) {
+        throw new Error("Failed to fetch clients")
+      }
+      const data = await response.json()
+      set({ clients: data, isLoading: false })
+    } catch (error) {
+      console.error("Error fetching clients:", error)
+      set({ error: error.message, isLoading: false })
+    }
+  },
+
+  getClientById: async (id: number) => {
+    set({ isLoading: true, error: null })
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/clients/${id}`)
+      if (!response.ok) {
+        throw new Error("Failed to fetch client")
+      }
+      const data = await response.json()
+      set({ isLoading: false })
+      return data
+    } catch (error) {
+      console.error("Error fetching client:", error)
+      set({ error: error.message, isLoading: false })
+      return undefined
+    }
+  },
+
+  createClient: async (client: Partial<Client>) => {
+    set({ isLoading: true, error: null })
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/clients`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
         },
-        {
-          id: "2",
-          firstName: "Youssef",
-          lastName: "Essid",
-          email: "youssef.essid@gmail.com",
-          phone: "+21677799966",
-          jobTitle: "Analyste",
-          enterpriseId: "2", // Finance Inc
-          role: "webinar_organizer",
-          createdAt: "2023-11-20T09:15:00Z",
+        body: JSON.stringify(client),
+      })
+      if (!response.ok) {
+        throw new Error("Failed to create client")
+      }
+      const newClient = await response.json()
+      set((state) => ({
+        clients: [...state.clients, newClient],
+        isLoading: false,
+      }))
+      return newClient
+    } catch (error) {
+      console.error("Error creating client:", error)
+      set({ error: error.message, isLoading: false })
+      return undefined
+    }
+  },
+
+  createClientWithPlan: async (client: Partial<Client>, planId: number) => {
+    set({ isLoading: true, error: null })
+    try {
+      // Use the specific endpoint for creating a client with a plan
+      const response = await fetch(`${API_BASE_URL}/api/clients/with-plan?planId=${planId}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
         },
-      ],
-      addClient: (client) => {
-        const newClient = {
-          ...client,
-          id: `client-${Date.now()}`,
-          createdAt: new Date().toISOString(),
-        }
-        set((state) => ({ clients: [...state.clients, newClient] }))
-        return newClient
-      },
-      updateClient: (updatedClient) =>
-        set((state) => ({
-          clients: state.clients.map((membreClient) =>
-            membreClient.id === updatedClient.id ? updatedClient : membreClient,
-          ),
-        })),
-      deleteClient: (clientId) =>
-        set((state) => ({
-          clients: state.clients.filter((membreClient) => membreClient.id !== clientId),
-        })),
-      getClients: () => get().clients,
-      getClientsByEnterpriseId: (enterpriseId) => {
-        return get().clients.filter((membreClient) => membreClient.enterpriseId === enterpriseId)
-      },
-      getClientByEmail: (email) => {
-        const normalizedEmail = email.toLowerCase().trim()
-        return get().clients.find((membreClient) => membreClient.email.toLowerCase().trim() === normalizedEmail)
-      },
-    }),
-    {
-      name: "client-storage",
-      storage: createJSONStorage(() => localStorage),
-      partialize: (state) => ({ clients: state.clients }),
-    },
-  ),
-)
+        body: JSON.stringify(client),
+      })
+
+      if (!response.ok) {
+        throw new Error("Failed to create client with plan")
+      }
+
+      const newClient = await response.json()
+      set((state) => ({
+        clients: [...state.clients, newClient],
+        isLoading: false,
+      }))
+
+      return newClient
+    } catch (error) {
+      console.error("Error creating client with plan:", error)
+      set({ error: error.message, isLoading: false })
+      return undefined
+    }
+  },
+
+  updateClient: async (id: number, client: Partial<Client>) => {
+    set({ isLoading: true, error: null })
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/clients/${id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(client),
+      })
+      if (!response.ok) {
+        throw new Error("Failed to update client")
+      }
+      const updatedClient = await response.json()
+      set((state) => ({
+        clients: state.clients.map((c) => (c.id === id ? updatedClient : c)),
+        isLoading: false,
+      }))
+      return updatedClient
+    } catch (error) {
+      console.error("Error updating client:", error)
+      set({ error: error.message, isLoading: false })
+      return undefined
+    }
+  },
+
+  deleteClient: async (id: number) => {
+    set({ isLoading: true, error: null })
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/clients/${id}`, {
+        method: "DELETE",
+      })
+      if (!response.ok) {
+        throw new Error("Failed to delete client")
+      }
+      set((state) => ({
+        clients: state.clients.filter((c) => c.id !== id),
+        isLoading: false,
+      }))
+      return true
+    } catch (error) {
+      console.error("Error deleting client:", error)
+      set({ error: error.message, isLoading: false })
+      return false
+    }
+  },
+}))

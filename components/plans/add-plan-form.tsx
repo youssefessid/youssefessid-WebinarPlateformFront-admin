@@ -9,18 +9,30 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useLanguage } from "@/contexts/LanguageContext"
+import { PlanType } from "@/types/Plan"
+
+export interface PlanFormValues {
+  id?: number | string
+  planType: PlanType
+  maxTeamMembers: number
+  maxWebinars: number
+  price: number
+  description: string
+  features?: string
+  color?: string
+}
 
 const formSchema = z.object({
-  id: z.string().optional(),
-  name: z.string().min(2, { message: "Le nom du plan doit contenir au moins 2 caractères" }),
-  description: z.string().min(10, { message: "La description doit contenir au moins 10 caractères" }),
-  price: z.number().min(0, { message: "Le prix doit être un nombre positif" }),
-  features: z.string().min(1, { message: "Ajoutez au moins une fonctionnalité" }),
+  planType: z.nativeEnum(PlanType),
+  maxTeamMembers: z.number().min(0, { message: "Team members must be a positive number" }),
+  maxWebinars: z.number().min(0, { message: "Webinars must be a positive number" }),
+  price: z.number().min(0, { message: "Price must be a positive number" }),
+  description: z.string().min(1, { message: "Description is required" }),
+  features: z.string().optional(),
   color: z.string().optional(),
 })
-
-export type PlanFormValues = z.infer<typeof formSchema>
 
 interface AddPlanFormProps {
   open: boolean
@@ -37,10 +49,11 @@ export function AddPlanForm({ open, onOpenChange, onSubmit, initialData, isEditi
   const form = useForm<PlanFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: initialData || {
-      id: "",
-      name: "",
+      planType: PlanType.BASIC,
+      maxTeamMembers: 5,
+      maxWebinars: 1,
+      price: 50,
       description: "",
-      price: 0,
       features: "",
       color: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300",
     },
@@ -67,17 +80,27 @@ export function AddPlanForm({ open, onOpenChange, onSubmit, initialData, isEditi
           <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
             <FormField
               control={form.control}
-              name="name"
+              name="planType"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t("plans.planName")}</FormLabel>
-                  <FormControl>
-                    <Input placeholder={language === "en" ? "Ex: Premium Plan" : "Ex: Plan Premium"} {...field} />
-                  </FormControl>
+                  <FormLabel>{t("plans.planType")}</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder={t("plans.selectPlanType")} />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value={PlanType.BASIC}>Basic</SelectItem>
+                      <SelectItem value={PlanType.PREMIUM}>Pro</SelectItem>
+                      <SelectItem value={PlanType.ENTERPRISE}>Enterprise</SelectItem>
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}
             />
+
             <FormField
               control={form.control}
               name="description"
@@ -86,14 +109,44 @@ export function AddPlanForm({ open, onOpenChange, onSubmit, initialData, isEditi
                   <FormLabel>{t("plans.description")}</FormLabel>
                   <FormControl>
                     <Textarea
-                      placeholder={language === "en" ? "Briefly describe the plan" : "Décrivez brièvement le plan"}
+                      placeholder={language === "en" ? "Enter plan description" : "Entrez la description du plan"}
                       {...field}
+                      rows={3}
                     />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
+
+            <FormField
+              control={form.control}
+              name="maxTeamMembers"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("plans.maxTeamMembers")}</FormLabel>
+                  <FormControl>
+                    <Input type="number" {...field} onChange={(e) => field.onChange(Number(e.target.value))} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="maxWebinars"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("plans.maxWebinars")}</FormLabel>
+                  <FormControl>
+                    <Input type="number" {...field} onChange={(e) => field.onChange(Number(e.target.value))} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
             <FormField
               control={form.control}
               name="price"
@@ -101,16 +154,13 @@ export function AddPlanForm({ open, onOpenChange, onSubmit, initialData, isEditi
                 <FormItem>
                   <FormLabel>{t("plans.monthlyPrice")}</FormLabel>
                   <FormControl>
-                    <Input
-                      type="number"
-                      {...field}
-                      onChange={(e) => field.onChange(Number.parseFloat(e.target.value))}
-                    />
+                    <Input type="number" {...field} onChange={(e) => field.onChange(Number(e.target.value))} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
+
             <FormField
               control={form.control}
               name="features"
@@ -131,6 +181,7 @@ export function AddPlanForm({ open, onOpenChange, onSubmit, initialData, isEditi
                 </FormItem>
               )}
             />
+
             <DialogFooter className="mt-6">
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                 {t("users.cancel")}
