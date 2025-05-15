@@ -86,9 +86,10 @@ export function SubscriptionsTable() {
     if (status === "all") {
       setFilteredSubscriptions(applySearch(subscriptions, searchQuery))
     } else {
+      const statusEnum = status.toUpperCase() as SubscriptionStatus
       setFilteredSubscriptions(
         applySearch(
-          subscriptions.filter((sub) => sub.status === (status as SubscriptionStatus)),
+          subscriptions.filter((sub) => sub.status === statusEnum),
           searchQuery,
         ),
       )
@@ -104,13 +105,17 @@ export function SubscriptionsTable() {
   const applySearch = (subs: Subscription[], query: string) => {
     if (!query) return subs
 
+    const lowercaseQuery = query.toLowerCase()
     return subs.filter((sub) => {
-      const client = clients.find((c) => c.id === Number(sub.clientId)) // Convert clientId to number for comparison
+      const client = clients.find((c) => c.id === Number(sub.clientId))
       const plan = plans.find((p) => p.id === sub.planId)
+      const status = t(`status.${sub.status.toLowerCase()}`).toLowerCase()
 
       return (
-        (client && client.name.toLowerCase().includes(query.toLowerCase())) ||
-        (plan && t(`plans.${(plan.planType ?? "").toLowerCase()}`).toLowerCase().includes(query.toLowerCase()))
+        (client && client.name.toLowerCase().includes(lowercaseQuery)) ||
+        (plan && plan.name && plan.name.toLowerCase().includes(lowercaseQuery)) ||
+        (plan && plan.planType && plan.planType.toLowerCase().includes(lowercaseQuery)) ||
+        status.includes(lowercaseQuery)
       )
     })
   }
@@ -317,4 +322,3 @@ export function SubscriptionsTable() {
     </div>
   )
 }
-
