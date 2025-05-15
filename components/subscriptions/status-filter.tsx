@@ -27,7 +27,7 @@ export function StatusFilter({ onStatusChange }: StatusFilterProps) {
 
   const handleStatusChange = (value: string) => {
     setSelectedStatus(value)
-    onStatusChange(value)
+    onStatusChange(value.toUpperCase())
   }
 
   return (
