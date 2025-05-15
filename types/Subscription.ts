@@ -1,15 +1,9 @@
-export enum SubscriptionStatus {
-  ACTIVE = "ACTIVE",
-  CANCELLED = "CANCELLED",
-  EXPIRED = "EXPIRED",
-  PAID = "PAID",
-  INACTIVE = "INACTIVE",
-}
+import type { SubscriptionStatus } from "./subscription-status"
 
 export interface Subscription {
-  id: number
-  planId: number | null
-  clientId: number | null
+  id: string
+  clientId: string
+  planId: string
   startDate: string
   endDate: string
   status: SubscriptionStatus

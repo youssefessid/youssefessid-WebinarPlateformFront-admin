@@ -1,0 +1,8 @@
+export enum SubscriptionStatus {
+  ACTIVE = "ACTIVE",
+  CANCELLED = "CANCELLED",
+  EXPIRED = "EXPIRED",
+  PAID = "PAID",
+  INACTIVE = "INACTIVE",
+  PROCESSING = "PROCESSING",
+}

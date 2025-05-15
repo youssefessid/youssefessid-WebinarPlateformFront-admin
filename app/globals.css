@@ -4,84 +4,48 @@
 
 @layer base {
   :root {
-    /* Fond et texte */
-    --background: 0 0% 100%; /* #FFFFFF */
-    --foreground: 215 14% 34%; /* Gris plus foncé */
-
-    /* Cartes */
-    --card: 0 0% 100%; /* Fond blanc */
-    --card-foreground: 215 14% 34%; /* Gris plus foncé */
-
-    /* Popovers */
+    --background: 210 40% 98%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
-    --popover-foreground: 215 14% 34%; /* Gris plus foncé */
-
-    /* Primaire (Teal) */
-    --primary: 183 27% 34%; /* #3C6E71 */
-    --primary-foreground: 0 0% 100%;
-
-    /* Secondaire (Remplacé par #9eb7b8) */
-    --secondary: 182 16% 67%; /* #9eb7b8 */
-    --secondary-foreground: 0 0% 100%;
-
-    /* Accent (Gris remplacé par #495057) */
-    --accent: 209 9% 31%; /* #495057 */
-    --accent-foreground: 275 18% 80%; /* #cbc0d3 */
-
-    /* Neutres */
-    --neutral: 275 18% 80%; /* #cbc0d3 */
-    --neutral-foreground: 0 0% 100%;
-
-    /* Destructive (pour erreurs ou alertes) */
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 100%;
-
-    /* Bordures et inputs */
-    --border: 0 0% 85%; /* Bordures en gris clair */
-    --input: 0 0% 85%;
-    --ring: 183 27% 34%; /* Contour teal pour le focus */
-
+    --popover-foreground: 222 47% 11%;
+    --primary: 183 30% 34%; /* #3C6E71 */
+    --primary-foreground: 210 40% 98%;
+    --secondary: 183 30% 40%; /* Lighter teal */
+    --secondary-foreground: 210 40% 98%;
+    --accent: 183 30% 25%; /* Darker teal */
+    --accent-foreground: 210 40% 98%;
+    --muted: 217 33% 17%;
+    --muted-foreground: 215 16% 47%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 183 30% 34%;
     --radius: 0.5rem;
   }
 
   .dark {
-    --background: 0 0% 10%; /* Fond noir */
-    --foreground: 0 0% 90%; /* Texte blanc */
-
-    --card: 0 0% 15%; /* Cartes légèrement plus claires que le fond */
-    --card-foreground: 0 0% 95%; /* Texte des cartes presque blanc */
-
-    --popover: 0 0% 15%; /* Même que les cartes */
-    --popover-foreground: 0 0% 95%; /* Même que le texte des cartes */
-
-    --primary: 183 27% 34%; /* Garder la couleur primaire */
-    --primary-foreground: 0 0% 100%; /* Texte blanc sur primaire */
-
-    --secondary: 0 0% 20%; /* Secondaire plus sombre */
-    --secondary-foreground: 0 0% 95%; /* Texte clair sur secondaire */
-
-    --accent: 0 0% 25%; /* Accent légèrement plus clair que secondaire */
-    --accent-foreground: 0 0% 95%; /* Texte clair sur accent */
-
-    --neutral: 0 0% 30%; /* Neutre encore plus clair */
-    --neutral-foreground: 0 0% 95%; /* Texte clair sur neutre */
-
-    --destructive: 0 84% 60%; /* Garder la couleur destructive */
-    --destructive-foreground: 0 0% 100%; /* Texte blanc sur destructive */
-
-    --border: 0 0% 20%; /* Bordures sombres */
-    --input: 0 0% 20%; /* Inputs sombres */
-    --ring: 183 27% 34%; /* Garder la couleur de l'anneau */
-
-    /* Variables pour la sidebar */
-    --sidebar-background: 0 0% 15%;
-    --sidebar-foreground: 0 0% 95%;
-    --sidebar-primary: 0 0% 95%;
-    --sidebar-primary-foreground: 0 0% 15%;
-    --sidebar-accent: 0 0% 20%;
-    --sidebar-accent-foreground: 0 0% 95%;
-    --sidebar-border: 0 0% 20%;
-    --sidebar-ring: 183 27% 34%;
+    --background: 0 0% 0%; /* Pure black background */
+    --foreground: 0 0% 100%; /* Pure white text */
+    --card: 0 0% 5%; /* Slightly lighter black for cards */
+    --card-foreground: 0 0% 100%; /* White text on cards */
+    --popover: 0 0% 5%; /* Matching card background */
+    --popover-foreground: 0 0% 100%; /* White text on popovers */
+    --primary: 183 30% 34%; /* #3C6E71 - Webinova teal */
+    --primary-foreground: 0 0% 100%; /* White text on primary */
+    --secondary: 183 30% 40%; /* Lighter teal from Webinova */
+    --secondary-foreground: 0 0% 100%; /* White text on secondary */
+    --accent: 203 39% 27%; /* #284B63 - Webinova blue */
+    --accent-foreground: 0 0% 100%; /* White text on accent */
+    --muted: 0 0% 15%; /* Dark gray for muted elements */
+    --muted-foreground: 0 0% 70%; /* Light gray for muted text */
+    --destructive: 0 62.8% 30.6%; /* Darker red for destructive */
+    --destructive-foreground: 0 0% 100%; /* White text on destructive */
+    --border: 0 0% 20%; /* Darker border for contrast */
+    --input: 0 0% 20%; /* Matching border color */
+    --ring: 183 30% 34%; /* Webinova teal for focus rings */
   }
 }
 
@@ -94,89 +58,24 @@
   }
 }
 
-@layer components {
-  /* Effets de survol pour les cartes */
-  .card-hover {
-    @apply transition-shadow duration-200 hover:shadow-lg hover:shadow-primary/30 dark:hover:shadow-secondary/50;
+/* Add smooth transitions for better UX */
+@layer utilities {
+  .transition-all {
+    transition-property: all;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
   }
 
-  /* Boutons animés */
-  .button-hover {
-    @apply transition-transform duration-200 hover:scale-105;
+  .shadow-soft {
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
   }
 
-  /* Texte en dégradé */
-  .gradient-text {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-[#3C6E71] via-[#9eb7b8] to-[#cbc0d3];
+  .hover-lift {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
 
-  /* Arrière-plan animé */
-  .animated-bg {
-    @apply relative overflow-hidden;
-    background: linear-gradient(45deg, #cbc0d3 0%, #3c6e71 25%, #9eb7b8 50%, #495057 75%, #ffffff 100%);
+  .hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
   }
-
-  /* Transitions douces pour les pages */
-  .page-transition {
-    @apply transition-opacity duration-300 ease-in-out;
-  }
-}
-
-/* Add these styles after your existing Tailwind imports */
-
-.PhoneInput {
-  /* Container */
-  display: flex;
-  align-items: center;
-}
-
-.PhoneInputCountry {
-  position: relative;
-  align-self: stretch;
-  display: flex;
-  align-items: center;
-  margin-right: 0.5rem;
-}
-
-.PhoneInputCountrySelect {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 100%;
-  width: 100%;
-  z-index: 1;
-  border: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.PhoneInputCountryIcon {
-  width: 1.5rem;
-  height: 1.5rem;
-  border-radius: 2px;
-}
-
-.PhoneInputCountrySelectArrow {
-  margin-left: 0.25rem;
-  width: 0.5rem;
-  height: 0.5rem;
-  border-style: solid;
-  border-color: currentColor transparent transparent;
-  border-width: 0.25rem 0.25rem 0;
-  opacity: 0.6;
-}
-
-.PhoneInputInput {
-  flex: 1;
-  min-width: 0;
-  border: none !important;
-  padding: 0 !important;
-  outline: none !important;
-  background: transparent !important;
-}
-
-.PhoneInputInput:focus {
-  outline: none !important;
-  box-shadow: none !important;
-  border: none !important;
 }

@@ -1,29 +1,15 @@
-export enum PlanType {
-  BASIC = "BASIC",
-  PRO = "PRO", 
-  ENTERPRISE = "ENTERPRISE",
-}
-
 export interface Plan {
-  id: number
-  planType: PlanType
-  maxTeamMembers: number
-  maxWebinars: number
-  price: number
+  id: string | number
+  name?: string 
+  planType?: string 
   description?: string
-  features?: string[]
-  color?: string
-  createdAt: string
-  updatedAt: string
-}
-
-export interface PlanFormValues {
-  id?: number
-  planType: PlanType
-  maxTeamMembers: number
-  maxWebinars: number
-  price: number
-  description: string
-  features?: string[]
-  color?: string
+  maxTeamMembers?: number
+  maxWebinarsPerWeek?: number 
+  maxWebinars?: number 
+  monthlyPrice?: number 
+  price?: number 
+  features?: string | string[]
+  status?: string
+  createdAt?: string
+  updatedAt?: string
 }

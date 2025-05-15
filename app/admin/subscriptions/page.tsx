@@ -1,17 +1,19 @@
-import { PageHeader } from "@/components/layout/page-header"
-import { PageContainer } from "@/components/layout/page-container"
-import { SubscriptionList } from "@/components/subscriptions/subscription-list"
+import type { Metadata } from "next"
+import { SubscriptionsTable } from "@/components/subscriptions/subscriptions-table"
+
+export const metadata: Metadata = {
+  title: "Subscription Management",
+  description: "Manage client subscriptions and their status",
+}
 
 export default function SubscriptionsPage() {
   return (
-    <PageContainer>
-      <PageHeader
-        title="Subscription Management"
-        description="Manage client subscriptions and their status"
-        i18nTitle="subscription.management"
-        i18nDescription="subscription.manageYourSubscriptions"
-      />
-      <SubscriptionList />
-    </PageContainer>
+    <div className="flex flex-col gap-6">
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-50">Subscription Management</h1>
+        <p className="text-muted-foreground">Manage client subscriptions and their status</p>
+      </div>
+      <SubscriptionsTable />
+    </div>
   )
 }
