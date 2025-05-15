@@ -20,6 +20,40 @@ import { AlertCircle, Check, Globe, Briefcase, FileText, ImageIcon } from "lucid
 import { cn } from "@/lib/utils"
 import { Avatar } from "@/components/ui/avatar"
 
+// Static list of common industries to avoid API CORS issues
+const COMMON_INDUSTRIES = [
+  "Accounting & Finance",
+  "Agriculture",
+  "Automotive",
+  "Banking",
+  "Biotechnology",
+  "Construction",
+  "Consulting",
+  "Consumer Goods",
+  "Education",
+  "Energy & Utilities",
+  "Entertainment",
+  "Food & Beverage",
+  "Government",
+  "Healthcare",
+  "Hospitality & Tourism",
+  "Information Technology",
+  "Insurance",
+  "Legal Services",
+  "Manufacturing",
+  "Marketing & Advertising",
+  "Media & Communications",
+  "Mining & Metals",
+  "Non-Profit",
+  "Pharmaceuticals",
+  "Real Estate",
+  "Retail",
+  "Telecommunications",
+  "Transportation & Logistics",
+  "Wholesale & Distribution",
+  "Other",
+]
+
 interface ClientDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -36,6 +70,7 @@ export function ClientDialog({ open, onOpenChange, client, onSave }: ClientDialo
   const [selectedPlanId, setSelectedPlanId] = useState<string>("")
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [logoPreviewUrl, setLogoPreviewUrl] = useState<string>("")
+  const [industries] = useState<string[]>(COMMON_INDUSTRIES)
 
   const [formData, setFormData] = useState<Omit<Client, "id"> & { id?: number }>({
     name: "",
@@ -44,7 +79,6 @@ export function ClientDialog({ open, onOpenChange, client, onSave }: ClientDialo
     websiteUrl: "",
     logoUrl: "",
   })
-
 
   useEffect(() => {
     const fetchPlans = async () => {
@@ -76,7 +110,6 @@ export function ClientDialog({ open, onOpenChange, client, onSave }: ClientDialo
       fetchPlans()
     }
   }, [toast, open])
-
 
   useEffect(() => {
     if (client) {
@@ -143,13 +176,11 @@ export function ClientDialog({ open, onOpenChange, client, onSave }: ClientDialo
     const { name, value } = e.target
     setFormData((prev) => ({ ...prev, [name]: value }))
 
-
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: "" }))
     }
 
-
-    if (name === t("clients.logoUrl")&& isValidUrl(value)) {
+    if (name === t("clients.logoUrl") && isValidUrl(value)) {
       setLogoPreviewUrl(value)
     }
   }
@@ -171,12 +202,9 @@ export function ClientDialog({ open, onOpenChange, client, onSave }: ClientDialo
     try {
       let savedClient: Client
 
-
       if (formData.id) {
         savedClient = await updateClient(formData.id.toString(), formData)
-      }
-
-      else {
+      } else {
         if (activeTab === t("clients.withPlan")) {
           savedClient = await createClientWithPlan(formData, selectedPlanId)
         } else {
@@ -195,7 +223,7 @@ export function ClientDialog({ open, onOpenChange, client, onSave }: ClientDialo
       toast({
         variant: "destructive",
         title: t("common.error"),
-        
+
         description: t("clients.loadPlansError"),
       })
     } finally {
@@ -207,7 +235,7 @@ export function ClientDialog({ open, onOpenChange, client, onSave }: ClientDialo
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[650px] p-0 overflow-hidden">
         <DialogHeader className="px-6 pt-6 pb-2">
-          <DialogTitle className="text-2xl font-semibold">{client ? t("clients.add") :t("clients.edit")}</DialogTitle>
+          <DialogTitle className="text-2xl font-semibold">{client ? t("clients.edit") : t("clients.add")}</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -231,6 +259,8 @@ export function ClientDialog({ open, onOpenChange, client, onSave }: ClientDialo
                     handleChange={handleChange}
                     errors={errors}
                     logoPreviewUrl={logoPreviewUrl}
+                    industries={industries}
+                    setFormData={setFormData}
                   />
                 </div>
               </TabsContent>
@@ -242,6 +272,8 @@ export function ClientDialog({ open, onOpenChange, client, onSave }: ClientDialo
                     handleChange={handleChange}
                     errors={errors}
                     logoPreviewUrl={logoPreviewUrl}
+                    industries={industries}
+                    setFormData={setFormData}
                   />
 
                   <div className="space-y-2">
@@ -259,7 +291,7 @@ export function ClientDialog({ open, onOpenChange, client, onSave }: ClientDialo
                       }}
                     >
                       <SelectTrigger className={cn("w-full", errors.planId && "border-destructive ring-destructive")}>
-                        <SelectValue placeholder={t("clients.selectPlan")}/>
+                        <SelectValue placeholder={t("clients.selectPlan")} />
                       </SelectTrigger>
                       <SelectContent>
                         {plans.length === 0 ? (
@@ -291,6 +323,8 @@ export function ClientDialog({ open, onOpenChange, client, onSave }: ClientDialo
                 handleChange={handleChange}
                 errors={errors}
                 logoPreviewUrl={logoPreviewUrl}
+                industries={industries}
+                setFormData={setFormData}
               />
             </div>
           )}
@@ -326,9 +360,18 @@ interface ClientFormFieldsProps {
   handleChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void
   errors: Record<string, string>
   logoPreviewUrl: string
+  industries: string[]
+  setFormData: React.Dispatch<React.SetStateAction<Omit<Client, "id"> & { id?: number }>>
 }
 
-function ClientFormFields({ formData, handleChange, errors, logoPreviewUrl }: ClientFormFieldsProps) {
+function ClientFormFields({
+  formData,
+  handleChange,
+  errors,
+  logoPreviewUrl,
+  industries,
+  setFormData,
+}: ClientFormFieldsProps) {
   const { t } = useLanguage()
   return (
     <>
@@ -358,13 +401,23 @@ function ClientFormFields({ formData, handleChange, errors, logoPreviewUrl }: Cl
             <Briefcase className="h-4 w-4 text-muted-foreground" />
             {t("clients.industry")}
           </Label>
-          <Input
-            id="industry"
-            name={t("clients.industry")}
+          <Select
             value={formData.industry}
-            onChange={handleChange}
-            placeholder={t("clients.industryPlaceholder")}
-          />
+            onValueChange={(value) => {
+              setFormData((prev) => ({ ...prev, industry: value }))
+            }}
+          >
+            <SelectTrigger className="w-full">
+              <SelectValue placeholder={t("clients.industryPlaceholder")} />
+            </SelectTrigger>
+            <SelectContent className="max-h-[200px]">
+              {industries.map((industry) => (
+                <SelectItem key={industry} value={industry}>
+                  {industry}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       </div>
 
@@ -397,7 +450,7 @@ function ClientFormFields({ formData, handleChange, errors, logoPreviewUrl }: Cl
           <div className="flex gap-3 items-center">
             <Input
               id="logoUrl"
-              name = {t("clients.logoUrl")}
+              name={t("clients.logoUrl")}
               value={formData.logoUrl}
               onChange={handleChange}
               className={cn("flex-1", errors.logoUrl && "border-destructive ring-destructive")}
