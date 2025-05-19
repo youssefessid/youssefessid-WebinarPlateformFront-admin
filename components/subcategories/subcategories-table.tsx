@@ -7,14 +7,9 @@ import { SubcategoryDialog } from "@/components/subcategories/subcategory-dialog
 import { useToast } from "@/hooks/use-toast"
 import type { Subcategory } from "@/types/subcategory"
 import type { Category } from "@/types/category"
-import {
-  getSubcategories,
-  createSubcategory,
-  updateSubcategory,
-  deleteSubcategory,
-} from "@/services/subcategory-service"
+import { getSubcategories, createSubcategory, deleteSubcategory } from "@/services/subcategory-service"
 import { getCategories } from "@/services/category-service"
-import { RefreshCw, Plus, Search, Pencil, Trash2 } from "lucide-react"
+import { RefreshCw, Plus, Search } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
@@ -42,11 +37,7 @@ export function SubcategoriesTable() {
       const filtered = subcategories.filter(
         (subcategory) =>
           subcategory.name.toLowerCase().includes(lowercaseQuery) ||
-          (subcategory.categoryId &&
-            categories
-              .find((c) => c.id === subcategory.categoryId)
-              ?.name.toLowerCase()
-              .includes(lowercaseQuery)),
+          (subcategory.category && subcategory.category.name.toLowerCase().includes(lowercaseQuery)),
       )
       setFilteredSubcategories(filtered)
     }
@@ -56,9 +47,11 @@ export function SubcategoriesTable() {
     setIsLoading(true)
     try {
       const [subcategoriesData, categoriesData] = await Promise.all([getSubcategories(), getCategories()])
-      const validSubcategories: Subcategory[] = subcategoriesData.map((sub: Subcategory) => ({
-        ...sub,
-        categoryId: sub.categoryId ?? (categoriesData.length > 0 ? categoriesData[0].id : null), 
+      const validSubcategories: Subcategory[] = subcategoriesData.map((sub: any) => ({
+        id: sub.id,
+        name: sub.name,
+        category: sub.category,
+        categoryId: sub.category?.id ?? (categoriesData.length > 0 ? categoriesData[0].id : null),
       }))
       setSubcategories(validSubcategories)
       setFilteredSubcategories(validSubcategories)
@@ -81,11 +74,10 @@ export function SubcategoriesTable() {
   const columns = [
     { key: "name", title: t("subcategories.name") },
     {
-      key: "categoryId",
+      key: "category",
       title: t("subcategories.parentCategory"),
       render: (subcategory: Subcategory) => {
-        const category = categories.find((c) => c.id === subcategory.categoryId)
-        return category ? category.name : t("subcategories.noCategory")
+        return subcategory.category ? subcategory.category.name : t("subcategories.noCategory")
       },
     },
   ]
@@ -95,14 +87,9 @@ export function SubcategoriesTable() {
     setIsDialogOpen(true)
   }
 
-  const handleEdit = (subcategory: Subcategory) => {
-    setCurrentSubcategory(subcategory)
-    setIsDialogOpen(true)
-  }
-
   const handleDelete = async (subcategory: Subcategory) => {
     try {
-      await deleteSubcategory(subcategory.id)
+      await deleteSubcategory(Number(subcategory.id))
       setSubcategories(subcategories.filter((s) => s.id !== subcategory.id))
       setFilteredSubcategories(filteredSubcategories.filter((s) => s.id !== subcategory.id))
       toast({
@@ -121,33 +108,21 @@ export function SubcategoriesTable() {
 
   const handleSave = async (subcategory: Partial<Subcategory>) => {
     try {
-      if (currentSubcategory?.id) {
-        const updatedSubcategory = await updateSubcategory(currentSubcategory.id, subcategory)
-        setSubcategories(subcategories.map((s) => (s.id === currentSubcategory.id ? updatedSubcategory : s)))
-        setFilteredSubcategories(
-          filteredSubcategories.map((s) => (s.id === currentSubcategory.id ? updatedSubcategory : s)),
-        )
+      if (!subcategory.categoryId) {
         toast({
-          title: t("common.success"),
-          description: `${updatedSubcategory.name} ${t("common.updated").toLowerCase()}`,
+          variant: "destructive",
+          title: t("common.error"),
+          description: t("categoryRequired"),
         })
-      } else {
-        if (!subcategory.categoryId) {
-          toast({
-            variant: "destructive",
-            title: t("common.error"),
-            description: t("categoryRequired"),
-          })
-          return
-        }
-        const newSubcategory = await createSubcategory(subcategory.categoryId, subcategory)
-        setSubcategories([...subcategories, newSubcategory])
-        setFilteredSubcategories([...filteredSubcategories, newSubcategory])
-        toast({
-          title: t("common.success"),
-          description: `${newSubcategory.name} ${t("common.created").toLowerCase()}`,
-        })
+        return
       }
+      const newSubcategory = await createSubcategory(Number(subcategory.categoryId), subcategory)
+      setSubcategories([...subcategories, newSubcategory])
+      setFilteredSubcategories([...filteredSubcategories, newSubcategory])
+      toast({
+        title: t("common.success"),
+        description: `${newSubcategory.name} ${t("common.created").toLowerCase()}`,
+      })
       setIsDialogOpen(false)
     } catch (error) {
       console.error("Error saving subcategory:", error)
@@ -188,7 +163,6 @@ export function SubcategoriesTable() {
         <DataTable
           data={filteredSubcategories}
           columns={columns}
-          onEdit={handleEdit}
           onDelete={handleDelete}
           isLoading={isLoading}
         />

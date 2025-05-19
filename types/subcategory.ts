@@ -1,5 +1,11 @@
+import type { Category } from "./category"
+
 export interface Subcategory {
-  id: string
+  id: number
   name: string
-  categoryId: string
+  category?: {
+    id: number
+    name: string
+  }
+  categoryId?: number 
 }

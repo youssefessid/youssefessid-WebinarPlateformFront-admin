@@ -19,7 +19,7 @@ interface CategoryDialogProps {
 export function CategoryDialog({ open, onOpenChange, category, onSave }: CategoryDialogProps) {
   const { t } = useLanguage()
   const [formData, setFormData] = useState({
-    id: "",
+    id: 0,
     name: "",
   })
 
@@ -28,7 +28,7 @@ export function CategoryDialog({ open, onOpenChange, category, onSave }: Categor
       setFormData(category)
     } else {
       setFormData({
-        id: "",
+        id: 0,
         name: "",
       })
     }

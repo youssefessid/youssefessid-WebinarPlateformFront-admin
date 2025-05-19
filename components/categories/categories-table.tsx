@@ -54,9 +54,7 @@ export function CategoriesTable() {
     }
   }
 
-  const columns = [
-    { key: "name", title: t("categories.name") },
-  ]
+  const columns = [{ key: "name", title: t("categories.name") }]
 
   const handleAdd = () => {
     setCurrentCategory(null)
@@ -70,7 +68,7 @@ export function CategoriesTable() {
 
   const handleDelete = async (category: any) => {
     try {
-      await deleteCategory(category.id)
+      await deleteCategory(Number(category.id))
       setCategories(categories.filter((c) => c.id !== category.id))
       toast({
         title: t("common.success"),
@@ -88,7 +86,7 @@ export function CategoriesTable() {
   const handleSave = async (category: any) => {
     try {
       if (category.id) {
-        await updateCategory(category.id, category)
+        await updateCategory(Number(category.id), category)
         setCategories(categories.map((c) => (c.id === category.id ? category : c)))
         toast({
           title: t("common.success"),
