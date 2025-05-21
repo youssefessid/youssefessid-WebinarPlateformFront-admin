@@ -9,6 +9,7 @@ import { getClients } from "@/services/client-service"
 import { getUsers } from "@/services/user-service"
 import { getSubscriptions } from "@/services/subscription-service"
 import { motion, AnimatePresence } from "framer-motion"
+import { getWebinars } from "@/services/webinar-service"
 
 interface DashboardStatsProps {
   className?: string
@@ -29,7 +30,12 @@ export function DashboardStats({ className }: DashboardStatsProps) {
       setError(null)
 
       try {
-        const [clients, users, subscriptions] = await Promise.all([getClients(), getUsers(), getSubscriptions()])
+        const [clients, users, subscriptions, webinarsResponse] = await Promise.all([
+          getClients(),
+          getUsers(),
+          getSubscriptions(),
+          getWebinars(0, 1000), 
+        ])
 
         setClientCount(clients.length)
 
@@ -41,7 +47,7 @@ export function DashboardStats({ className }: DashboardStatsProps) {
         const activeSubscriptions = subscriptions.filter((sub) => sub.status === "ACTIVE")
         setActiveSubscriptionCount(activeSubscriptions.length)
 
-        setWebinarCount(Math.floor(Math.random() * 100) + 500)
+        setWebinarCount(webinarsResponse.totalElements || webinarsResponse.content?.length || 0)
       } catch (error) {
         console.error("Error fetching dashboard data:", error)
         setError("Failed to load dashboard data. Please try again later.")
@@ -53,42 +59,37 @@ export function DashboardStats({ className }: DashboardStatsProps) {
     fetchData()
   }, [])
 
-
   const stats = [
     {
-      title: "dashboard.totalClients",
+      title: t("dashboard.totalClients"),
       value: clientCount,
       icon: Users,
       change: "+2.5%",
       changeType: "positive",
-      subtitle: "Total clients",
       trend: [35, 40, 30, 50, 32, 45, 55, 60, 48, 52, 53, 60],
     },
     {
-      title: "dashboard.totalWebinars",
+      title: t("dashboard.totalWebinars"),
       value: webinarCount,
       icon: Calendar,
       change: "+18.2%",
       changeType: "positive",
-      subtitle: "Total webinars",
       trend: [25, 30, 40, 50, 60, 55, 65, 75, 70, 85, 90, 100],
     },
     {
-      title: "dashboard.activeSubscriptions",
+      title: t("dashboard.activeSubscriptions"),
       value: activeSubscriptionCount,
       icon: CreditCard,
       change: activeSubscriptionCount > 15 ? "+3.1%" : "-3.1%",
       changeType: activeSubscriptionCount > 15 ? "positive" : "negative",
-      subtitle: "Active subscriptions",
       trend: [45, 40, 35, 30, 32, 30, 28, 30, 32, 28, 25, 24],
     },
     {
-      title: "dashboard.totalUsers",
+      title: t("dashboard.totalUsers"),
       value: adminCount,
       icon: BarChart,
       change: "+12.4%",
       changeType: "positive",
-      subtitle: "Platform administrators",
       trend: [8, 10, 12, 15, 14, 16, 18, 20, 22, 24, 25, 26],
     },
   ]
@@ -119,7 +120,7 @@ export function DashboardStats({ className }: DashboardStatsProps) {
           onClick={() => window.location.reload()}
           className="mt-4 rounded-md bg-primary px-4 py-2 text-primary-foreground hover:bg-primary/90"
         >
-          Retry
+          {t("common.retry")}
         </button>
       </div>
     )
@@ -206,7 +207,6 @@ export function DashboardStats({ className }: DashboardStatsProps) {
                         {stat.change}
                       </motion.div>
                     </div>
-                    <p className="text-xs text-muted-foreground mt-1">{stat.subtitle}</p>
 
                     {}
                     <motion.div

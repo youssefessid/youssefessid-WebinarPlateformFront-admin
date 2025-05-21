@@ -1,14 +1,14 @@
 "use client"
 
-import { useLanguage } from "@/components/language/language-provider"
-import { Button } from "@/components/ui/button"
-import { cn } from "@/lib/utils"
-import { BarChart3, Building, Calendar, FileText, FolderTree, LogOut, Tag, Users } from "lucide-react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
+import { useLanguage } from "@/components/language/language-provider"
+import { BarChart3, Building, Calendar, FileText, FolderTree, LogOut, Tag, Users, Video } from "lucide-react"
+import { cn } from "@/lib/utils"
 import { useSidebar } from "@/components/sidebar-provider"
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Logo } from "@/components/logo"
+import { Button } from "@/components/ui/button"
 
 const sidebarLinks = [
   {
@@ -55,6 +55,11 @@ const sidebarLinks = [
     href: "/admin/tags",
     icon: Tag,
     label: "nav.tags",
+  },
+  {
+    href: "/admin/webinars",
+    icon: Video,
+    label: "nav.webinars",
   },
 ]
 

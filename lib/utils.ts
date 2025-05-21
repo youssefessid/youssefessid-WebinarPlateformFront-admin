@@ -1,6 +1,24 @@
-import { clsx, type ClassValue } from "clsx"
+import { type ClassValue, clsx } from "clsx"
 import { twMerge } from "tailwind-merge"
+import { format } from "date-fns"
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
+}
+
+export function formatDate(date: Date | string | null | undefined): string {
+  if (!date) return "N/A"
+
+  try {
+    const dateObj = typeof date === "string" ? new Date(date) : date
+
+    if (isNaN(dateObj.getTime())) {
+      return "Invalid date"
+    }
+
+    return format(dateObj, "MMM d, yyyy h:mm a")
+  } catch (error) {
+    console.error("Error formatting date:", error)
+    return "Error"
+  }
 }
