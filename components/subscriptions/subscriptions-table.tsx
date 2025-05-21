@@ -18,7 +18,6 @@ import { SubscriptionStatus } from "@/types/subscription-status"
 import { getSubscriptions, updateSubscriptionStatus, cancelSubscription } from "@/services/subscription-service"
 import { getClients } from "@/services/client-service"
 import { getPlans } from "@/services/plan-service"
-import { format, parseISO } from "date-fns"
 import { useToast } from "@/hooks/use-toast"
 
 export function SubscriptionsTable() {
@@ -47,6 +46,15 @@ export function SubscriptionsTable() {
         getClients(),
         getPlans(),
       ])
+
+      // Log the date formats to help with debugging
+      if (subscriptionsData.length > 0) {
+        console.log("Sample subscription dates:", {
+          startDate: subscriptionsData[0].startDate,
+          endDate: subscriptionsData[0].endDate,
+        })
+      }
+
       setSubscriptions(subscriptionsData)
       setFilteredSubscriptions(subscriptionsData)
       setClients(clientsData)
@@ -86,10 +94,9 @@ export function SubscriptionsTable() {
     if (status === "all") {
       setFilteredSubscriptions(applySearch(subscriptions, searchQuery))
     } else {
-      const statusEnum = status.toUpperCase() as SubscriptionStatus
       setFilteredSubscriptions(
         applySearch(
-          subscriptions.filter((sub) => sub.status === statusEnum),
+          subscriptions.filter((sub) => sub.status === (status as SubscriptionStatus)),
           searchQuery,
         ),
       )
@@ -105,17 +112,16 @@ export function SubscriptionsTable() {
   const applySearch = (subs: Subscription[], query: string) => {
     if (!query) return subs
 
-    const lowercaseQuery = query.toLowerCase()
     return subs.filter((sub) => {
-      const client = clients.find((c) => c.id === Number(sub.clientId))
+      const client = clients.find((c) => c.id === Number(sub.clientId)) // Convert clientId to number for comparison
       const plan = plans.find((p) => p.id === sub.planId)
-      const status = t(`status.${sub.status.toLowerCase()}`).toLowerCase()
 
       return (
-        (client && client.name.toLowerCase().includes(lowercaseQuery)) ||
-        (plan && plan.name && plan.name.toLowerCase().includes(lowercaseQuery)) ||
-        (plan && plan.planType && plan.planType.toLowerCase().includes(lowercaseQuery)) ||
-        status.includes(lowercaseQuery)
+        (client && client.name.toLowerCase().includes(query.toLowerCase())) ||
+        (plan &&
+          t(`plans.${(plan.planType ?? "").toLowerCase()}`)
+            .toLowerCase()
+            .includes(query.toLowerCase()))
       )
     })
   }
@@ -182,18 +188,29 @@ export function SubscriptionsTable() {
     setIsDeleteDialogOpen(true)
   }
 
-  const formatDate = (dateString: string) => {
-    try {
-      return format(parseISO(dateString), "MM/dd/yyyy")
-    } catch (error) {
-      return dateString
-    }
-  }
+  // Helper function to safely format dates for display
+  const displayDate = (dateString: string | undefined) => {
+    if (!dateString) return "N/A"
 
-  const formatDateTime = (dateString: string) => {
     try {
-      return format(parseISO(dateString), "MM/dd/yyyy HH:mm")
+      console.log(`Formatting date: ${dateString}`)
+
+      // Handle numeric strings that might be timestamps
+      if (/^\d+$/.test(dateString)) {
+        const date = new Date(Number.parseInt(dateString))
+        if (!isNaN(date.getTime())) {
+          return date.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric" })
+        }
+      }
+
+      const date = new Date(dateString)
+      if (!isNaN(date.getTime())) {
+        return date.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric" })
+      }
+
+      return dateString
     } catch (error) {
+      console.error("Error displaying date:", error, dateString)
       return dateString
     }
   }
@@ -203,7 +220,7 @@ export function SubscriptionsTable() {
       key: "clientId",
       title: t("clients.name"),
       render: (subscription: Subscription) => {
-        const client = clients.find((c) => c.id === Number(subscription.clientId)) // Convert clientId to number
+        const client = clients.find((c) => c.id === Number(subscription.clientId)) 
         return client ? client.name : ""
       },
     },
@@ -221,7 +238,7 @@ export function SubscriptionsTable() {
       render: (subscription: Subscription) => (
         <div className="flex items-center">
           <CalendarIcon className="mr-2 h-4 w-4 text-muted-foreground" />
-          {formatDate(subscription.startDate)}
+          {displayDate(subscription.startDate)}
         </div>
       ),
     },
@@ -231,7 +248,7 @@ export function SubscriptionsTable() {
       render: (subscription: Subscription) => (
         <div className="flex items-center">
           <CalendarIcon className="mr-2 h-4 w-4 text-muted-foreground" />
-          {formatDate(subscription.endDate)}
+          {displayDate(subscription.endDate)}
         </div>
       ),
     },
@@ -244,19 +261,10 @@ export function SubscriptionsTable() {
         </Badge>
       ),
     },
-    {
-      key: "createdAt",
-      title: t("dates.createdAt"),
-      render: (subscription: Subscription) => (
-        <div className="flex items-center">
-          <CalendarIcon className="mr-2 h-4 w-4 text-muted-foreground" />
-          {formatDateTime(subscription.createdAt)}
-        </div>
-      ),
-    },
+
     {
       key: "actions",
-      title: "Actions",
+      title: t("common.actions"),
       render: (subscription: Subscription) => (
         <div className="flex items-center gap-2">
           <Button
